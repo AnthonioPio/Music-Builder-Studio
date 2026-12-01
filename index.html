@@ -1,83 +1,1083 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AetherStudio - Music Creation App</title>
-    <link rel="stylesheet" href="styles.css">
+    <title>AetherStudio — Web Music Creation DAW & Timeline</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        studio: {
+                            950: '#09090b',
+                            900: '#121216',
+                            850: '#18181d',
+                            800: '#202027',
+                            700: '#2e2e38',
+                            600: '#3f3f4e',
+                            accent: '#6366f1',
+                            accentHover: '#4f46e5',
+                            cyan: '#06b6d4',
+                            emerald: '#10b981',
+                            rose: '#f43f5e',
+                            amber: '#f59e0b'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbars for Studio Aesthetic */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #121216;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2e2e38;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3f3f4e;
+        }
+
+        /* Piano Key Styling & Tactile Feedback */
+        .white-key {
+            background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 88%, #cbd5e1 100%);
+            box-shadow: inset 0 -4px 0 #94a3b8, 0 2px 5px rgba(0,0,0,0.4);
+            transition: transform 0.05s ease, background 0.05s ease;
+        }
+        .white-key:active, .white-key.active {
+            background: linear-gradient(180deg, #e0e7ff 0%, #c7d2fe 90%, #a5b4fc 100%);
+            box-shadow: inset 0 -1px 0 #6366f1, 0 1px 2px rgba(0,0,0,0.5);
+            transform: translateY(2px);
+        }
+        .black-key {
+            background: linear-gradient(180deg, #27272a 0%, #18181b 85%, #09090b 100%);
+            box-shadow: inset 0 -3px 0 #3f3f46, 0 4px 6px rgba(0,0,0,0.6);
+            transition: transform 0.05s ease, background 0.05s ease;
+        }
+        .black-key:active, .black-key.active {
+            background: linear-gradient(180deg, #4f46e5 0%, #3730a3 90%, #1e1b4b 100%);
+            box-shadow: inset 0 -1px 0 #818cf8, 0 2px 3px rgba(0,0,0,0.7);
+            transform: translateY(2px);
+        }
+
+        /* Grid Pattern for Piano Roll */
+        .sequencer-cell {
+            border-right: 1px solid rgba(255, 255, 255, 0.04);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        }
+        .sequencer-cell.beat-start {
+            border-left: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        .sequencer-cell.bar-start {
+            border-left: 1px solid rgba(99, 102, 241, 0.4);
+        }
+        .sequencer-row-black {
+            background-color: rgba(0, 0, 0, 0.22);
+        }
+
+        @keyframes pulse-record {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(1.15); }
+        }
+        .recording-dot {
+            animation: pulse-record 1s infinite ease-in-out;
+        }
+    </style>
 </head>
-<body>
-    <header class="app-header">
-        <div class="logo">
-            <h1>Aether<span>Studio</span></h1>
+<body class="bg-studio-950 text-slate-100 font-sans antialiased h-screen flex flex-col overflow-hidden select-none">
+
+    <!-- TOP TRANSPORT & STUDIO HEADER -->
+    <header class="bg-studio-900 border-b border-studio-700 px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-3 z-30 shadow-lg">
+        <!-- Brand & Status -->
+        <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-500 flex items-center justify-center shadow-md shadow-indigo-500/20">
+                <i data-lucide="music" class="w-5 h-5 text-white"></i>
+            </div>
+            <div>
+                <div class="flex items-center gap-2">
+                    <h1 class="font-bold text-base sm:text-lg tracking-tight text-white">AetherStudio</h1>
+                    <span class="text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">DAW & Timeline</span>
+                </div>
+                <p class="text-[11px] text-slate-400 hidden sm:block">Web Audio Polyphonic Synthesizer & Drag-to-Draw Piano Roll</p>
+            </div>
         </div>
-        <nav class="view-nav">
-            <button class="nav-btn active" data-view="split">Studio Split</button>
-            <button class="nav-btn" data-view="timeline">Timeline View</button>
-            <button class="nav-btn" data-view="instrument">Instrument View</button>
-            <button class="nav-btn" data-view="sheet">Music Sheet View</button>
-        </nav>
-        <div class="header-controls">
-            <button id="master-play-btn" class="btn primary-btn">▶ Play</button>
-            <button id="master-stop-btn" class="btn">⏹ Stop</button>
-            <button id="record-btn" class="btn record-btn">⏺ Record</button>
+
+        <!-- Transport Controls -->
+        <div class="flex items-center gap-1.5 sm:gap-2 bg-studio-950 p-1.5 rounded-xl border border-studio-700 shadow-inner">
+            <button id="btn-play" title="Play / Pause (Space)" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-xs sm:text-sm transition shadow-sm">
+                <i data-lucide="play" class="w-4 h-4 fill-current"></i>
+                <span class="hidden md:inline">Play</span>
+            </button>
+            <button id="btn-stop" title="Stop & Rewind" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-studio-800 hover:bg-studio-700 text-slate-200 font-medium text-xs sm:text-sm transition">
+                <i data-lucide="square" class="w-4 h-4 fill-current"></i>
+                <span class="hidden md:inline">Stop</span>
+            </button>
+            <button id="btn-record" title="Toggle Live Recording" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-studio-800 hover:bg-studio-700 text-rose-400 font-medium text-xs sm:text-sm transition border border-transparent">
+                <span id="rec-indicator" class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                <span class="hidden md:inline">Rec</span>
+            </button>
+
+            <div class="h-5 w-[1px] bg-studio-700 mx-1"></div>
+
+            <!-- Position Counter -->
+            <div class="px-2.5 py-1 rounded-lg bg-studio-900 border border-studio-800 font-mono text-xs sm:text-sm text-cyan-400 flex items-center gap-2">
+                <span class="text-slate-500 text-[10px]">POS</span>
+                <span id="transport-position">01:01</span>
+            </div>
+        </div>
+
+        <!-- Tempo, Zoom & Actions -->
+        <div class="flex items-center gap-2 sm:gap-3">
+            <!-- BPM Control -->
+            <div class="flex items-center gap-2 bg-studio-850 px-2.5 py-1.5 rounded-xl border border-studio-700">
+                <span class="text-[11px] font-mono text-slate-400">BPM</span>
+                <input id="bpm-input" type="number" min="50" max="220" value="120" class="w-12 bg-studio-950 text-center font-mono text-xs sm:text-sm font-semibold text-indigo-300 rounded px-1 py-0.5 border border-studio-700 focus:outline-none focus:border-indigo-500">
+            </div>
+
+            <!-- Timeline Zoom Slider -->
+            <div class="hidden sm:flex items-center gap-2 bg-studio-850 px-2.5 py-1.5 rounded-xl border border-studio-700">
+                <i data-lucide="zoom-in" class="w-3.5 h-3.5 text-slate-400"></i>
+                <input id="zoom-slider" type="range" min="32" max="120" value="52" class="w-20 accent-indigo-500 cursor-pointer" title="Timeline Horizontal Zoom">
+            </div>
+
+            <!-- Master Volume -->
+            <div class="hidden md:flex items-center gap-2 bg-studio-850 px-2.5 py-1.5 rounded-xl border border-studio-700">
+                <i data-lucide="volume-2" class="w-4 h-4 text-slate-400"></i>
+                <input id="volume-slider" type="range" min="0" max="1" step="0.02" value="0.75" class="w-16 accent-cyan-400 cursor-pointer">
+            </div>
+
+            <!-- Demo / Clear -->
+            <div class="flex items-center gap-1.5">
+                <button id="btn-demo" title="Load Demo Arpeggio" class="p-2 sm:px-2.5 sm:py-1.5 rounded-xl bg-studio-800 hover:bg-studio-700 text-slate-300 text-xs font-medium flex items-center gap-1.5 border border-studio-700 transition">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-400"></i>
+                    <span class="hidden xl:inline">Demo</span>
+                </button>
+                <button id="btn-clear" title="Clear All Notes" class="p-2 sm:px-2.5 sm:py-1.5 rounded-xl bg-studio-800 hover:bg-rose-950/60 hover:text-rose-300 hover:border-rose-800/60 text-slate-300 text-xs font-medium flex items-center gap-1.5 border border-studio-700 transition">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    <span class="hidden xl:inline">Clear</span>
+                </button>
+            </div>
         </div>
     </header>
 
-    <main class="app-container">
-        <!-- TIMELINE VIEW -->
-        <section id="timeline-view" class="view-pane active">
-            <div class="timeline-toolbar">
-                <div class="tool-group">
-                    <label>BPM: <span id="bpm-val">120</span></label>
-                    <input type="range" id="bpm-slider" min="60" max="180" value="120">
-                </div>
-                <div class="tool-group">
-                    <label>Zoom: <span id="zoom-val">100</span>%</label>
-                    <input type="range" id="zoom-slider" min="50" max="200" value="100">
-                </div>
-                <div class="tool-group">
-                    <span class="tip">💡 Click & drag on the piano roll to create and size notes!</span>
-                </div>
-                <div class="tool-group right">
-                    <button id="clear-timeline" class="btn small-btn">Clear Timeline</button>
-                </div>
-            </div>
-            <div class="timeline-workspace">
-                <div id="sticky-labels" class="sticky-labels"></div>
-                <div class="timeline-scroll-container" id="timeline-scroll">
-                    <div id="timeline-grid" class="timeline-grid">
-                        <div class="playhead" id="playhead"></div>
+    <!-- VIEW SWITCHER BAR -->
+    <nav class="bg-studio-900/90 border-b border-studio-800 px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2 z-20">
+        <div class="flex items-center gap-1.5 bg-studio-950 p-1 rounded-xl border border-studio-800">
+            <button data-view="all" class="view-tab active px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 bg-indigo-600 text-white shadow transition">
+                <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
+                <span>Studio Split (All Views)</span>
+            </button>
+            <button data-view="timeline" class="view-tab px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 text-slate-400 hover:text-white transition">
+                <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+                <span>Timeline View</span>
+            </button>
+            <button data-view="sheet" class="view-tab px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 text-slate-400 hover:text-white transition">
+                <i data-lucide="file-music" class="w-3.5 h-3.5"></i>
+                <span>Music Sheet View</span>
+            </button>
+            <button data-view="instrument" class="view-tab px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 text-slate-400 hover:text-white transition">
+                <i data-lucide="piano" class="w-3.5 h-3.5"></i>
+                <span>Instrument View</span>
+            </button>
+        </div>
+
+        <!-- Helper Status & Instructions -->
+        <div class="flex items-center gap-3 text-xs text-slate-400">
+            <span id="status-toast" class="text-cyan-400 font-mono text-[11px] bg-cyan-950/40 border border-cyan-800/40 px-2.5 py-1 rounded-lg">
+                Tip: Click & Drag on Timeline grid to draw & size notes!
+            </span>
+        </div>
+    </nav>
+
+    <!-- MAIN WORKSPACE CONTAINER -->
+    <main id="workspace" class="flex-1 flex flex-col overflow-hidden p-2 sm:p-3 gap-2 sm:gap-3">
+
+        <!-- UPPER PANELS CONTAINER (Timeline & Music Sheet) -->
+        <div id="upper-panels" class="flex-1 flex flex-col lg:flex-row gap-2 sm:gap-3 min-h-0">
+
+            <!-- 1. TIMELINE VIEW (PIANO ROLL WITH DRAG-TO-DRAW, ZOOM, & STICKY PITCH LABELS) -->
+            <section id="panel-timeline" class="flex-1 bg-studio-900 rounded-2xl border border-studio-700/80 flex flex-col overflow-hidden shadow-xl min-h-[240px]">
+                <div class="px-3.5 py-2 bg-studio-850 border-b border-studio-700/80 flex items-center justify-between shrink-0">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="sliders-horizontal" class="w-4 h-4 text-indigo-400"></i>
+                        <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-200">Timeline View — Piano Roll (32 Steps / 2 Bars)</h2>
+                    </div>
+                    <div class="flex items-center gap-2 text-[11px] text-slate-400">
+                        <span class="hidden sm:inline">Drag to draw note lengths</span>
+                        <span class="px-2 py-0.5 rounded bg-studio-950 font-mono text-indigo-300 border border-studio-700">C3 – C5</span>
                     </div>
                 </div>
+
+                <!-- Scrollable Piano Roll Grid Container with Sticky Left Column -->
+                <div id="timeline-scroll-container" class="flex-1 overflow-auto relative bg-studio-950">
+                    <div id="piano-roll-wrapper" class="min-w-[900px] flex flex-col relative">
+                        <!-- Step Header Row (Sticky Top) -->
+                        <div class="flex sticky top-0 z-30 bg-studio-900 border-b border-studio-700 h-7">
+                            <div class="w-20 shrink-0 sticky left-0 z-40 bg-studio-900 border-r border-studio-700 px-2 py-1 text-[10px] font-mono text-slate-400 flex items-center justify-center font-bold">
+                                PITCH
+                            </div>
+                            <div id="timeline-step-headers" class="flex-1 grid grid-cols-32 relative">
+                                <!-- Generated by JS -->
+                            </div>
+                        </div>
+
+                        <!-- Grid Body -->
+                        <div class="relative flex-1 flex">
+                            <!-- Sticky Pitch Labels Column (Fixed to left as you scroll horizontally) -->
+                            <div id="timeline-pitch-labels" class="w-20 shrink-0 sticky left-0 z-20 bg-studio-900 border-r border-studio-700 flex flex-col shadow-[4px_0_12px_rgba(0,0,0,0.5)]">
+                                <!-- Generated by JS -->
+                            </div>
+
+                            <!-- Interactive Drag-to-Draw Note Grid -->
+                            <div id="timeline-grid" class="flex-1 relative flex flex-col select-none">
+                                <!-- Rows generated by JS -->
+                            </div>
+
+                            <!-- Synchronized Vertical Playhead -->
+                            <div id="timeline-playhead" class="pointer-events-none absolute top-0 bottom-0 w-0.5 bg-cyan-400 shadow-[0_0_12px_#22d3ee] z-20 transition-transform duration-75" style="left: 80px;">
+                                <div class="w-2.5 h-2.5 -ml-[4px] bg-cyan-400 rotate-45 -mt-1"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. MUSIC SHEET VIEW (LIVE SVG NOTATION) -->
+            <section id="panel-sheet" class="lg:w-[42%] xl:w-[44%] bg-studio-900 rounded-2xl border border-studio-700/80 flex flex-col overflow-hidden shadow-xl min-h-[220px]">
+                <div class="px-3.5 py-2 bg-studio-850 border-b border-studio-700/80 flex items-center justify-between shrink-0">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="file-music" class="w-4 h-4 text-cyan-400"></i>
+                        <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-200">Music Sheet View — Live Notation</h2>
+                    </div>
+                    <div class="flex items-center gap-2 text-[11px] font-mono text-slate-400">
+                        <span>4/4 TIME</span>
+                        <span class="text-cyan-400">•</span>
+                        <span>TREBLE STAFF</span>
+                    </div>
+                </div>
+
+                <!-- Paper Container for Notation -->
+                <div class="flex-1 bg-[#f8fafc] text-slate-900 overflow-x-auto overflow-y-hidden flex items-center justify-center p-2 relative">
+                    <svg id="sheet-svg" viewBox="0 0 760 210" class="w-full h-full max-h-[240px] min-w-[540px]" preserveAspectRatio="xMidYMid meet">
+                        <!-- Rendered dynamically via JS -->
+                    </svg>
+                </div>
+            </section>
+        </div>
+
+        <!-- 3. INSTRUMENT VIEW (FULL-SIZE INTERACTIVE 2-OCTAVE GRAND PIANO) -->
+        <section id="panel-instrument" class="h-48 sm:h-56 bg-studio-900 rounded-2xl border border-studio-700/80 flex flex-col overflow-hidden shadow-2xl shrink-0">
+            <div class="px-3.5 py-1.5 bg-studio-850 border-b border-studio-700/80 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="piano" class="w-4 h-4 text-emerald-400"></i>
+                    <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-200">Instrument View — Full-Size Grand Piano (C3 – C5)</h2>
+                </div>
+                <div class="flex items-center gap-3 text-[11px] text-slate-400">
+                    <span class="hidden sm:inline">Play via QWERTY: <kbd class="px-1.5 py-0.5 bg-studio-950 rounded border border-studio-700 font-mono text-slate-300">A S D F G H J K</kbd> &bull; Mouse &bull; Touch</span>
+                    <button id="btn-toggle-labels" class="px-2 py-0.5 rounded bg-studio-800 hover:bg-studio-700 text-slate-200 border border-studio-700 transition">
+                        Toggle Labels
+                    </button>
+                </div>
+            </div>
+
+            <!-- Piano Keyboard Bed (Full-width responsive) -->
+            <div class="flex-1 bg-studio-950 p-2 sm:p-3 flex justify-center items-stretch overflow-x-auto">
+                <div id="piano-keyboard" class="relative flex w-full max-w-6xl min-w-[700px] h-full rounded-b-xl overflow-hidden shadow-2xl border-t-4 border-rose-900/80">
+                    <!-- White and Black Keys generated by JS -->
+                </div>
             </div>
         </section>
 
-        <!-- INSTRUMENT VIEW -->
-        <section id="instrument-view" class="view-pane">
-            <div class="instrument-header">
-                <h2>Full-Size Grand Piano</h2>
-                <p>Play using your mouse, touch, or computer keyboard (A–K keys for white keys, W–E–T–Y–U for black keys).</p>
-            </div>
-            <div class="piano-container-wrapper">
-                <div id="full-piano" class="full-piano"></div>
-            </div>
-        </section>
-
-        <!-- MUSIC SHEET VIEW -->
-        <section id="sheet-view" class="view-pane">
-            <div class="sheet-header">
-                <h2>Live Music Sheet Notation</h2>
-                <p>Real-time standard treble clef notation generated from your timeline notes.</p>
-            </div>
-            <div class="sheet-container">
-                <svg id="sheet-svg" width="1000" height="300" viewBox="0 0 1000 300">
-                    <!-- Staff lines will be rendered here dynamically -->
-                </svg>
-            </div>
-        </section>
     </main>
 
-    <script src="app.js"></script>
+    <script>
+        /**
+         * ============================================================================
+         * AETHERSTUDIO DAW — ARCHITECTURE & AUDIO ENGINE
+         * ============================================================================
+         */
+
+        // --- 1. MUSICAL PITCH DEFINITIONS (C3 to C5, 25 Semitones) ---
+        const NOTES = [
+            { midi: 72, name: 'C5',  freq: 523.25, isBlack: false, keyHint: 'K', staffStep: 10 },
+            { midi: 71, name: 'B4',  freq: 493.88, isBlack: false, keyHint: 'J', staffStep: 9 },
+            { midi: 70, name: 'A#4', freq: 466.16, isBlack: true,  keyHint: 'U', staffStep: 8, sharp: true },
+            { midi: 69, name: 'A4',  freq: 440.00, isBlack: false, keyHint: 'H', staffStep: 8 },
+            { midi: 68, name: 'G#4', freq: 415.30, isBlack: true,  keyHint: 'Y', staffStep: 7, sharp: true },
+            { midi: 67, name: 'G4',  freq: 392.00, isBlack: false, keyHint: 'G', staffStep: 7 },
+            { midi: 66, name: 'F#4', freq: 369.99, isBlack: true,  keyHint: 'T', staffStep: 6, sharp: true },
+            { midi: 65, name: 'F4',  freq: 349.23, isBlack: false, keyHint: 'F', staffStep: 6 },
+            { midi: 64, name: 'E4',  freq: 329.63, isBlack: false, keyHint: 'D', staffStep: 5 },
+            { midi: 63, name: 'D#4', freq: 311.13, isBlack: true,  keyHint: 'E', staffStep: 4, sharp: true },
+            { midi: 62, name: 'D4',  freq: 293.66, isBlack: false, keyHint: 'S', staffStep: 4 },
+            { midi: 61, name: 'C#4', freq: 277.18, isBlack: true,  keyHint: 'W', staffStep: 3, sharp: true },
+            { midi: 60, name: 'C4',  freq: 261.63, isBlack: false, keyHint: 'A', staffStep: 3 }, // Middle C
+            { midi: 59, name: 'B3',  freq: 246.94, isBlack: false, keyHint: '',  staffStep: 2 },
+            { midi: 58, name: 'A#3', freq: 233.08, isBlack: true,  keyHint: '',  staffStep: 1, sharp: true },
+            { midi: 57, name: 'A3',  freq: 220.00, isBlack: false, keyHint: '',  staffStep: 1 },
+            { midi: 56, name: 'G#3', freq: 207.65, isBlack: true,  keyHint: '',  staffStep: 0, sharp: true },
+            { midi: 55, name: 'G3',  freq: 196.00, isBlack: false, keyHint: '',  staffStep: 0 },
+            { midi: 54, name: 'F#3', freq: 185.00, isBlack: true,  keyHint: '',  staffStep: -1, sharp: true },
+            { midi: 53, name: 'F3',  freq: 174.61, isBlack: false, keyHint: '',  staffStep: -1 },
+            { midi: 52, name: 'E3',  freq: 164.81, isBlack: false, keyHint: '',  staffStep: -2 },
+            { midi: 51, name: 'D#3', freq: 155.56, isBlack: true,  keyHint: '',  staffStep: -3, sharp: true },
+            { midi: 50, name: 'D3',  freq: 146.83, isBlack: false, keyHint: '',  staffStep: -3 },
+            { midi: 49, name: 'C#3', freq: 138.59, isBlack: true,  keyHint: '',  staffStep: -4, sharp: true },
+            { midi: 48, name: 'C3',  freq: 130.81, isBlack: false, keyHint: '',  staffStep: -4 }
+        ];
+
+        const PIANO_NOTES = [...NOTES].reverse();
+
+        const KEYBOARD_MAP = {
+            'a': 60, 'w': 61, 's': 62, 'e': 63, 'd': 64,
+            'f': 65, 't': 66, 'g': 67, 'y': 68, 'h': 69,
+            'u': 70, 'j': 71, 'k': 72
+        };
+
+        // --- 2. WEB AUDIO SYNTHESIZER ---
+        class PianoAudioEngine {
+            constructor() {
+                this.ctx = null;
+                this.masterGain = null;
+                this.volume = 0.75;
+                this.activeVoices = new Map();
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioCtx();
+                    this.masterGain = this.ctx.createGain();
+                    this.masterGain.gain.value = this.volume;
+
+                    const compressor = this.ctx.createDynamicsCompressor();
+                    compressor.threshold.setValueAtTime(-15, this.ctx.currentTime);
+                    compressor.knee.setValueAtTime(20, this.ctx.currentTime);
+                    compressor.ratio.setValueAtTime(6, this.ctx.currentTime);
+                    compressor.attack.setValueAtTime(0.005, this.ctx.currentTime);
+                    compressor.release.setValueAtTime(0.2, this.ctx.currentTime);
+
+                    this.masterGain.connect(compressor);
+                    compressor.connect(this.ctx.destination);
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            setVolume(val) {
+                this.volume = parseFloat(val);
+                if (this.masterGain && this.ctx) {
+                    this.masterGain.gain.setTargetAtTime(this.volume, this.ctx.currentTime, 0.02);
+                }
+            }
+
+            playNote(midi, durationSeconds = null) {
+                this.init();
+                const noteObj = NOTES.find(n => n.midi === midi);
+                if (!noteObj) return;
+
+                if (this.activeVoices.has(midi)) {
+                    this.stopNote(midi, true);
+                }
+
+                const now = this.ctx.currentTime;
+                const freq = noteObj.freq;
+
+                const voiceGain = this.ctx.createGain();
+                voiceGain.gain.setValueAtTime(0.0001, now);
+                voiceGain.gain.exponentialRampToValueAtTime(0.45, now + 0.012);
+                voiceGain.gain.exponentialRampToValueAtTime(0.16, now + 0.5);
+                voiceGain.gain.exponentialRampToValueAtTime(0.0008, now + 2.8);
+
+                const filter = this.ctx.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(freq * 7, now);
+                filter.frequency.exponentialRampToValueAtTime(freq * 2, now + 1.4);
+
+                const osc1 = this.ctx.createOscillator();
+                osc1.type = 'triangle';
+                osc1.frequency.setValueAtTime(freq, now);
+
+                const osc2 = this.ctx.createOscillator();
+                osc2.type = 'sine';
+                osc2.frequency.setValueAtTime(freq * 2, now);
+                const osc2Gain = this.ctx.createGain();
+                osc2Gain.gain.value = 0.3;
+
+                const osc3 = this.ctx.createOscillator();
+                osc3.type = 'sine';
+                osc3.frequency.setValueAtTime(freq * 3, now);
+                const osc3Gain = this.ctx.createGain();
+                osc3Gain.gain.value = 0.1;
+
+                const oscChorus = this.ctx.createOscillator();
+                oscChorus.type = 'triangle';
+                oscChorus.frequency.setValueAtTime(freq * 1.002, now);
+                const chorusGain = this.ctx.createGain();
+                chorusGain.gain.value = 0.35;
+
+                osc1.connect(filter);
+                oscChorus.connect(chorusGain);
+                chorusGain.connect(filter);
+                osc2.connect(osc2Gain);
+                osc2Gain.connect(filter);
+                osc3.connect(osc3Gain);
+                osc3Gain.connect(filter);
+
+                filter.connect(voiceGain);
+                voiceGain.connect(this.masterGain);
+
+                osc1.start(now);
+                osc2.start(now);
+                osc3.start(now);
+                oscChorus.start(now);
+
+                this.activeVoices.set(midi, { osc1, osc2, osc3, oscChorus, voiceGain });
+
+                if (durationSeconds !== null) {
+                    setTimeout(() => {
+                        this.stopNote(midi);
+                    }, durationSeconds * 1000);
+                }
+            }
+
+            stopNote(midi, immediate = false) {
+                const voice = this.activeVoices.get(midi);
+                if (!voice || !this.ctx) return;
+
+                const now = this.ctx.currentTime;
+                const releaseTime = immediate ? 0.02 : 0.2;
+
+                try {
+                    voice.voiceGain.gain.cancelScheduledValues(now);
+                    voice.voiceGain.gain.setValueAtTime(Math.max(voice.voiceGain.gain.value, 0.001), now);
+                    voice.voiceGain.gain.exponentialRampToValueAtTime(0.0001, now + releaseTime);
+
+                    setTimeout(() => {
+                        try {
+                            voice.osc1.stop();
+                            voice.osc2.stop();
+                            voice.osc3.stop();
+                            voice.oscChorus.stop();
+                        } catch (e) {}
+                    }, releaseTime * 1000 + 30);
+                } catch (e) {}
+
+                this.activeVoices.delete(midi);
+            }
+
+            stopAll() {
+                for (const midi of this.activeVoices.keys()) {
+                    this.stopNote(midi, true);
+                }
+            }
+        }
+
+        // --- 3. APPLICATION STATE & DEMO ---
+        const TOTAL_STEPS = 32; // 2 Bars of 4/4 in 16th steps
+        const audio = new PianoAudioEngine();
+
+        const state = {
+            bpm: 120,
+            isPlaying: false,
+            isRecording: false,
+            currentStep: 0,
+            timerId: null,
+            columnWidth: 52, // Horizontal zoom variable (cell width in px)
+            showKeyLabels: true,
+            activeView: 'all',
+            notes: []
+        };
+
+        function loadDemoSequence() {
+            state.notes = [
+                // Bar 1 Arpeggio
+                { id: 'd1', midi: 60, step: 0,  duration: 4 }, // C4
+                { id: 'd2', midi: 64, step: 4,  duration: 4 }, // E4
+                { id: 'd3', midi: 67, step: 8,  duration: 4 }, // G4
+                { id: 'd4', midi: 72, step: 12, duration: 4 }, // C5
+                // Bar 2 Resolution
+                { id: 'd5', midi: 69, step: 16, duration: 4 }, // A4
+                { id: 'd6', midi: 65, step: 20, duration: 4 }, // F4
+                { id: 'd7', midi: 67, step: 24, duration: 4 }, // G4
+                { id: 'd8', midi: 60, step: 28, duration: 4 }, // C4
+                // Bass Line
+                { id: 'b1', midi: 48, step: 0,  duration: 16 }, // C3
+                { id: 'b2', midi: 53, step: 16, duration: 16 }  // F3
+            ];
+            renderTimelineNotes();
+            renderMusicSheet();
+            showStatusToast('Loaded Demo Sequence');
+        }
+
+        // --- 4. TIMELINE & PIANO ROLL WITH CLICK-AND-DRAG DRAWING ---
+        let isDraggingNote = false;
+        let dragNoteStartStep = 0;
+        let dragNoteMidi = null;
+        let activeTempNoteId = null;
+
+        function initTimelineUI() {
+            const stepHeaders = document.getElementById('timeline-step-headers');
+            const pitchLabels = document.getElementById('timeline-pitch-labels');
+            const grid = document.getElementById('timeline-grid');
+
+            stepHeaders.innerHTML = '';
+            pitchLabels.innerHTML = '';
+            grid.innerHTML = '';
+
+            // Set grid columns template based on zoom width
+            const updateGridColsCSS = () => {
+                const colCss = `repeat(${TOTAL_STEPS}, minmax(${state.columnWidth}px, 1fr))`;
+                stepHeaders.style.gridTemplateColumns = colCss;
+                document.querySelectorAll('#timeline-grid > div').forEach(row => {
+                    row.style.gridTemplateColumns = colCss;
+                });
+                const wrapper = document.getElementById('piano-roll-wrapper');
+                wrapper.style.minWidth = `${80 + TOTAL_STEPS * state.columnWidth}px`;
+            };
+
+            // 1. Build Step Headers
+            for (let s = 0; s < TOTAL_STEPS; s++) {
+                const isBar = s % 16 === 0;
+                const isBeat = s % 4 === 0;
+                const barNum = Math.floor(s / 16) + 1;
+                const beatNum = Math.floor((s % 16) / 4) + 1;
+                const label = isBar ? `Bar ${barNum}` : (isBeat ? `${beatNum}` : '·');
+
+                const cell = document.createElement('div');
+                cell.className = `text-[10px] font-mono py-1 text-center border-r border-studio-800 ${
+                    isBar ? 'text-indigo-400 font-bold bg-indigo-950/40' : (isBeat ? 'text-slate-300' : 'text-slate-600')
+                }`;
+                cell.textContent = label;
+                stepHeaders.appendChild(cell);
+            }
+
+            // 2. Build Pitch Rows & Sticky Left Labels
+            NOTES.forEach((note) => {
+                // Sticky Left Label
+                const labelEl = document.createElement('div');
+                labelEl.className = `h-7 px-3 flex items-center justify-between text-[11px] font-mono border-b border-studio-800 cursor-pointer hover:bg-studio-800 transition ${
+                    note.isBlack ? 'bg-studio-950 text-slate-400' : 'bg-studio-900 text-slate-200 font-medium'
+                } ${note.midi === 60 ? 'text-cyan-300 font-bold border-b-cyan-500/40' : ''}`;
+                labelEl.innerHTML = `<span>${note.name}</span>${note.midi === 60 ? '<span class="text-[8px] px-1 rounded bg-cyan-950 text-cyan-400">C4</span>' : ''}`;
+                
+                labelEl.addEventListener('mousedown', () => triggerManualNoteOn(note.midi));
+                labelEl.addEventListener('mouseup', () => triggerManualNoteOff(note.midi));
+                labelEl.addEventListener('mouseleave', () => triggerManualNoteOff(note.midi));
+                pitchLabels.appendChild(labelEl);
+
+                // Grid Row
+                const rowEl = document.createElement('div');
+                rowEl.className = `h-7 grid relative ${note.isBlack ? 'sequencer-row-black' : ''}`;
+                rowEl.dataset.midi = note.midi;
+
+                for (let s = 0; s < TOTAL_STEPS; s++) {
+                    const cell = document.createElement('div');
+                    const isBar = s % 16 === 0;
+                    const isBeat = s % 4 === 0;
+                    cell.className = `sequencer-cell h-full cursor-pointer hover:bg-indigo-500/15 transition-colors ${
+                        isBar ? 'bar-start' : (isBeat ? 'beat-start' : '')
+                    }`;
+                    cell.dataset.midi = note.midi;
+                    cell.dataset.step = s;
+
+                    // Click & Drag to draw note logic
+                    cell.addEventListener('mousedown', (e) => {
+                        e.preventDefault();
+                        isDraggingNote = true;
+                        dragNoteMidi = note.midi;
+                        dragNoteStartStep = s;
+
+                        // Create temporary note in state
+                        activeTempNoteId = 'drag_' + Date.now();
+                        state.notes.push({
+                            id: activeTempNoteId,
+                            midi: note.midi,
+                            step: s,
+                            duration: 2
+                        });
+                        renderTimelineNotes();
+                        renderMusicSheet();
+                        audio.playNote(note.midi, 0.2);
+                        highlightPianoKey(note.midi, true);
+                        setTimeout(() => highlightPianoKey(note.midi, false), 200);
+                    });
+
+                    cell.addEventListener('mouseenter', () => {
+                        if (isDraggingNote && dragNoteMidi === note.midi) {
+                            const newDur = Math.max(1, s - dragNoteStartStep + 1);
+                            const nObj = state.notes.find(n => n.id === activeTempNoteId);
+                            if (nObj) {
+                                nObj.duration = newDur;
+                                renderTimelineNotes();
+                                renderMusicSheet();
+                            }
+                        }
+                    });
+
+                    rowEl.appendChild(cell);
+                }
+
+                grid.appendChild(rowEl);
+            });
+
+            updateGridColsCSS();
+
+            // Global mouse up to finish drag-to-draw
+            window.addEventListener('mouseup', () => {
+                if (isDraggingNote) {
+                    isDraggingNote = false;
+                    activeTempNoteId = null;
+                }
+            });
+        }
+
+        function renderTimelineNotes() {
+            document.querySelectorAll('.timeline-note-block').forEach(el => el.remove());
+
+            const grid = document.getElementById('timeline-grid');
+            const rows = grid.children;
+
+            state.notes.forEach(note => {
+                const rowIndex = NOTES.findIndex(n => n.midi === note.midi);
+                if (rowIndex === -1 || !rows[rowIndex]) return;
+
+                const rowEl = rows[rowIndex];
+                const noteBlock = document.createElement('div');
+                const leftPct = (note.step / TOTAL_STEPS) * 100;
+                const widthPct = (note.duration / TOTAL_STEPS) * 100;
+                const noteMeta = NOTES[rowIndex];
+
+                noteBlock.className = `timeline-note-block absolute top-0.5 bottom-0.5 rounded-md px-1.5 flex items-center justify-between text-[10px] font-mono font-bold text-white shadow-md cursor-pointer border border-white/20 transition-transform hover:brightness-110 z-10 ${
+                    note.midi >= 60 ? 'bg-gradient-to-r from-indigo-500 to-cyan-500' : 'bg-gradient-to-r from-emerald-600 to-teal-500'
+                }`;
+                noteBlock.style.left = `calc(${leftPct}% + 1px)`;
+                noteBlock.style.width = `calc(${widthPct}% - 2px)`;
+                noteBlock.textContent = noteMeta.name;
+                noteBlock.title = `${noteMeta.name} (Click to delete)`;
+
+                // Click to delete note
+                noteBlock.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    state.notes = state.notes.filter(n => n.id !== note.id);
+                    renderTimelineNotes();
+                    renderMusicSheet();
+                });
+
+                rowEl.appendChild(noteBlock);
+            });
+        }
+
+        // --- 5. LIVE MUSIC SHEET SVG RENDERER ---
+        function renderMusicSheet(activeStep = -1) {
+            const svg = document.getElementById('sheet-svg');
+            const width = 760;
+            const lineSpacing = 12;
+            const bottomLineY = 103; // E4
+
+            const getNoteY = (staffStep) => bottomLineY - (staffStep - 5) * (lineSpacing / 2);
+
+            let svgContent = '';
+
+            // Staff Lines (Treble Clef)
+            for (let i = 0; i < 5; i++) {
+                const y = 55 + i * lineSpacing;
+                svgContent += `<line x1="24" y1="${y}" x2="${width - 20}" y2="${y}" stroke="#334155" stroke-width="1.3" />`;
+            }
+
+            svgContent += `<line x1="24" y1="55" x2="24" y2="103" stroke="#0f172a" stroke-width="3" />`;
+            svgContent += `<text x="30" y="102" font-size="64" font-family="serif" fill="#0f172a">𝄞</text>`;
+            svgContent += `
+                <text x="76" y="77" font-size="22" font-weight="bold" font-family="serif" fill="#0f172a">4</text>
+                <text x="76" y="101" font-size="22" font-weight="bold" font-family="serif" fill="#0f172a">4</text>
+            `;
+
+            const startX = 115;
+            const usableWidth = width - startX - 35;
+            const stepWidth = usableWidth / TOTAL_STEPS;
+
+            // Bar dividers (every 16 steps)
+            const bar2X = startX + 16 * stepWidth - 4;
+            svgContent += `<line x1="${bar2X}" y1="55" x2="${bar2X}" y2="103" stroke="#475569" stroke-width="1.5" />`;
+            svgContent += `<line x1="${width - 26}" y1="55" x2="${width - 26}" y2="103" stroke="#0f172a" stroke-width="1.5" />`;
+            svgContent += `<line x1="${width - 21}" y1="55" x2="${width - 21}" y2="103" stroke="#0f172a" stroke-width="3.5" />`;
+
+            // Sheet Playhead Cursor
+            if (activeStep >= 0) {
+                const cursorX = startX + activeStep * stepWidth + 6;
+                svgContent += `<rect x="${cursorX - 6}" y="32" width="14" height="145" rx="4" fill="rgba(6, 182, 212, 0.16)" stroke="#06b6d4" stroke-width="1.5" />`;
+            }
+
+            // Render Notes on Staff
+            state.notes.forEach(note => {
+                const noteMeta = NOTES.find(n => n.midi === note.midi);
+                if (!noteMeta) return;
+
+                const cx = startX + note.step * stepWidth + 6;
+                const cy = getNoteY(noteMeta.staffStep);
+                const isPlaying = activeStep >= note.step && activeStep < note.step + note.duration;
+                const noteColor = isPlaying ? '#4f46e5' : '#0f172a';
+                const isHollow = note.duration >= 8;
+
+                // Ledger lines
+                if (noteMeta.staffStep <= 3) {
+                    for (let lStep = 3; lStep >= noteMeta.staffStep; lStep -= 2) {
+                        const ly = getNoteY(lStep);
+                        svgContent += `<line x1="${cx - 10}" y1="${ly}" x2="${cx + 10}" y2="${ly}" stroke="#334155" stroke-width="1.4" />`;
+                    }
+                }
+
+                if (noteMeta.sharp) {
+                    svgContent += `<text x="${cx - 16}" y="${cy + 5}" font-size="16" font-weight="bold" fill="${noteColor}">♯</text>`;
+                }
+
+                svgContent += `
+                    <ellipse cx="${cx}" cy="${cy}" rx="6" ry="4.4"
+                        transform="rotate(-18 ${cx} ${cy})"
+                        fill="${isHollow ? '#f8fafc' : noteColor}"
+                        stroke="${noteColor}" stroke-width="2" />
+                `;
+
+                const stemUp = noteMeta.staffStep < 9;
+                if (stemUp) {
+                    svgContent += `<line x1="${cx + 5.4}" y1="${cy}" x2="${cx + 5.4}" y2="${cy - 28}" stroke="${noteColor}" stroke-width="1.7" />`;
+                } else {
+                    svgContent += `<line x1="${cx - 5.4}" y1="${cy}" x2="${cx - 5.4}" y2="${cy + 28}" stroke="${noteColor}" stroke-width="1.7" />`;
+                }
+
+                svgContent += `<text x="${cx}" y="172" text-anchor="middle" font-size="9" font-family="monospace" font-weight="bold" fill="${isPlaying ? '#4f46e5' : '#64748b'}">${noteMeta.name}</text>`;
+            });
+
+            svg.innerHTML = svgContent;
+        }
+
+        // --- 6. FULL-SIZE GRAND PIANO INSTRUMENT VIEW ---
+        function initPianoKeyboardUI() {
+            const keyboard = document.getElementById('piano-keyboard');
+            keyboard.innerHTML = '';
+
+            const whiteNotes = PIANO_NOTES.filter(n => !n.isBlack);
+            const whiteKeyWidthPct = 100 / whiteNotes.length;
+
+            whiteNotes.forEach((note) => {
+                const keyEl = document.createElement('div');
+                keyEl.className = 'white-key flex-1 h-full border-r border-slate-300 rounded-b-lg flex flex-col justify-end items-center pb-2 cursor-pointer relative select-none';
+                keyEl.dataset.midi = note.midi;
+                keyEl.innerHTML = `
+                    <div class="key-label flex flex-col items-center pointer-events-none">
+                        ${note.keyHint ? `<span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700 mb-1">${note.keyHint}</span>` : ''}
+                        <span class="text-[11px] font-mono font-semibold text-slate-600">${note.name}</span>
+                    </div>
+                `;
+                bindPianoKeyEvents(keyEl, note.midi);
+                keyboard.appendChild(keyEl);
+            });
+
+            let whiteIndex = 0;
+            PIANO_NOTES.forEach((note) => {
+                if (!note.isBlack) {
+                    whiteIndex++;
+                } else {
+                    const blackKeyEl = document.createElement('div');
+                    const blackWidthPct = whiteKeyWidthPct * 0.62;
+                    const leftPct = (whiteIndex * whiteKeyWidthPct) - (blackWidthPct / 2);
+
+                    blackKeyEl.className = 'black-key absolute top-0 h-[62%] rounded-b-md z-10 flex flex-col justify-end items-center pb-2 cursor-pointer select-none';
+                    blackKeyEl.style.width = `${blackWidthPct}%`;
+                    blackKeyEl.style.left = `${leftPct}%`;
+                    blackKeyEl.dataset.midi = note.midi;
+                    blackKeyEl.innerHTML = `
+                        <div class="key-label flex flex-col items-center pointer-events-none">
+                            ${note.keyHint ? `<span class="text-[9px] font-mono font-bold px-1 rounded bg-indigo-500/40 text-indigo-200 mb-0.5">${note.keyHint}</span>` : ''}
+                            <span class="text-[9px] font-mono text-slate-400">${note.name}</span>
+                        </div>
+                    `;
+                    bindPianoKeyEvents(blackKeyEl, note.midi);
+                    keyboard.appendChild(blackKeyEl);
+                }
+            });
+        }
+
+        function bindPianoKeyEvents(el, midi) {
+            el.addEventListener('mousedown', (e) => { e.preventDefault(); triggerManualNoteOn(midi); });
+            el.addEventListener('mouseup', () => triggerManualNoteOff(midi));
+            el.addEventListener('mouseleave', () => triggerManualNoteOff(midi));
+            el.addEventListener('touchstart', (e) => { e.preventDefault(); triggerManualNoteOn(midi); }, { passive: false });
+            el.addEventListener('touchend', (e) => { e.preventDefault(); triggerManualNoteOff(midi); });
+        }
+
+        function highlightPianoKey(midi, active) {
+            const keyEl = document.querySelector(`#piano-keyboard [data-midi="${midi}"]`);
+            if (keyEl) {
+                if (active) keyEl.classList.add('active');
+                else keyEl.classList.remove('active');
+            }
+        }
+
+        function triggerManualNoteOn(midi) {
+            audio.playNote(midi);
+            highlightPianoKey(midi, true);
+
+            if (state.isRecording) {
+                const targetStep = state.currentStep;
+                const exists = state.notes.some(n => n.midi === midi && n.step === targetStep);
+                if (!exists) {
+                    state.notes.push({
+                        id: 'rec_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+                        midi,
+                        step: targetStep,
+                        duration: 4
+                    });
+                    renderTimelineNotes();
+                    renderMusicSheet(state.isPlaying ? state.currentStep : -1);
+                }
+            }
+        }
+
+        function triggerManualNoteOff(midi) {
+            audio.stopNote(midi);
+            highlightPianoKey(midi, false);
+        }
+
+        // --- 7. PLAYBACK ENGINE & CLOCK ---
+        function startPlayback() {
+            if (state.isPlaying) return;
+            audio.init();
+            state.isPlaying = true;
+            updateTransportButtons();
+
+            const stepDurationMs = (60 / state.bpm / 4) * 1000;
+            processStep(state.currentStep);
+
+            state.timerId = setInterval(() => {
+                state.currentStep = (state.currentStep + 1) % TOTAL_STEPS;
+                processStep(state.currentStep);
+            }, stepDurationMs);
+        }
+
+        function stopPlayback(resetPosition = true) {
+            state.isPlaying = false;
+            if (state.timerId) {
+                clearInterval(state.timerId);
+                state.timerId = null;
+            }
+            audio.stopAll();
+            document.querySelectorAll('#piano-keyboard .active').forEach(el => el.classList.remove('active'));
+
+            if (resetPosition) {
+                state.currentStep = 0;
+                updatePlayheadVisuals(-1);
+                renderMusicSheet(-1);
+                document.getElementById('transport-position').textContent = '01:01';
+            }
+            updateTransportButtons();
+        }
+
+        function processStep(step) {
+            updatePlayheadVisuals(step);
+            renderMusicSheet(step);
+
+            const bar = Math.floor(step / 16) + 1;
+            const beat = Math.floor((step % 16) / 4) + 1;
+            document.getElementById('transport-position').textContent = `0${bar}:0${beat}`;
+
+            const notesStartingNow = state.notes.filter(n => n.step === step);
+            const stepSeconds = 60 / state.bpm / 4;
+
+            notesStartingNow.forEach(note => {
+                const noteDurSec = note.duration * stepSeconds * 0.95;
+                audio.playNote(note.midi, noteDurSec);
+                highlightPianoKey(note.midi, true);
+                setTimeout(() => highlightPianoKey(note.midi, false), noteDurSec * 1000);
+            });
+        }
+
+        function updatePlayheadVisuals(step) {
+            const playhead = document.getElementById('timeline-playhead');
+            const grid = document.getElementById('timeline-grid');
+            if (!playhead || !grid) return;
+
+            if (step < 0) {
+                playhead.style.left = '80px';
+                return;
+            }
+
+            const stepPx = state.columnWidth;
+            const xPos = 80 + step * stepPx;
+            playhead.style.left = `${xPos}px`;
+        }
+
+        function updateTransportButtons() {
+            const btnPlay = document.getElementById('btn-play');
+            const btnRec = document.getElementById('btn-record');
+            const recDot = document.getElementById('rec-indicator');
+
+            if (state.isPlaying) {
+                btnPlay.innerHTML = `<i data-lucide="pause" class="w-4 h-4 fill-current"></i><span class="hidden md:inline">Pause</span>`;
+                btnPlay.classList.replace('bg-emerald-600', 'bg-amber-600');
+            } else {
+                btnPlay.innerHTML = `<i data-lucide="play" class="w-4 h-4 fill-current"></i><span class="hidden md:inline">Play</span>`;
+                btnPlay.classList.replace('bg-amber-600', 'bg-emerald-600');
+            }
+
+            if (state.isRecording) {
+                btnRec.classList.add('bg-rose-950/80', 'border-rose-500/60');
+                recDot.classList.add('recording-dot');
+            } else {
+                btnRec.classList.remove('bg-rose-950/80', 'border-rose-500/60');
+                recDot.classList.remove('recording-dot');
+            }
+            lucide.createIcons();
+        }
+
+        function showStatusToast(msg) {
+            const toast = document.getElementById('status-toast');
+            if (toast) toast.textContent = msg;
+        }
+
+        // --- 8. GLOBAL EVENT BINDINGS & VIEW SWITCHING ---
+        function bindControls() {
+            document.getElementById('btn-play').addEventListener('click', () => {
+                if (state.isPlaying) stopPlayback(false);
+                else startPlayback();
+            });
+
+            document.getElementById('btn-stop').addEventListener('click', () => stopPlayback(true));
+
+            document.getElementById('btn-record').addEventListener('click', () => {
+                state.isRecording = !state.isRecording;
+                updateTransportButtons();
+                showStatusToast(state.isRecording ? 'Recording Armed — Play keys to capture!' : 'Recording Disarmed');
+                if (state.isRecording && !state.isPlaying) startPlayback();
+            });
+
+            // BPM
+            const bpmInput = document.getElementById('bpm-input');
+            bpmInput.addEventListener('change', (e) => {
+                state.bpm = Math.max(50, Math.min(220, parseInt(e.target.value, 10) || 120));
+                bpmInput.value = state.bpm;
+                if (state.isPlaying) { stopPlayback(false); startPlayback(); }
+            });
+
+            // Zoom Slider
+            const zoomSlider = document.getElementById('zoom-slider');
+            zoomSlider.addEventListener('input', (e) => {
+                state.columnWidth = parseInt(e.target.value, 10);
+                initTimelineUI();
+                renderTimelineNotes();
+                updatePlayheadVisuals(state.isPlaying ? state.currentStep : -1);
+            });
+
+            // Volume
+            document.getElementById('volume-slider').addEventListener('input', (e) => {
+                audio.setVolume(e.target.value);
+            });
+
+            // Demo & Clear
+            document.getElementById('btn-demo').addEventListener('click', loadDemoSequence);
+            document.getElementById('btn-clear').addEventListener('click', () => {
+                state.notes = [];
+                renderTimelineNotes();
+                renderMusicSheet(-1);
+                showStatusToast('Sequence Cleared');
+            });
+
+            // View Switcher Tabs
+            document.querySelectorAll('.view-tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const view = tab.dataset.view;
+                    state.activeView = view;
+
+                    document.querySelectorAll('.view-tab').forEach(t => {
+                        t.classList.remove('active', 'bg-indigo-600', 'text-white', 'shadow');
+                        t.classList.add('text-slate-400');
+                    });
+                    tab.classList.add('active', 'bg-indigo-600', 'text-white', 'shadow');
+                    tab.classList.remove('text-slate-400');
+
+                    const upperPanels = document.getElementById('upper-panels');
+                    const panelTimeline = document.getElementById('panel-timeline');
+                    const panelSheet = document.getElementById('panel-sheet');
+                    const panelInstrument = document.getElementById('panel-instrument');
+
+                    upperPanels.classList.remove('hidden');
+                    panelTimeline.classList.remove('hidden');
+                    panelSheet.classList.remove('hidden', 'w-full', 'lg:w-full');
+                    panelSheet.classList.add('lg:w-[42%]', 'xl:w-[44%]');
+                    panelInstrument.classList.remove('hidden', 'flex-1');
+                    panelInstrument.classList.add('h-48', 'sm:h-56');
+
+                    if (view === 'timeline') {
+                        panelSheet.classList.add('hidden');
+                        panelInstrument.classList.add('hidden');
+                    } else if (view === 'sheet') {
+                        panelTimeline.classList.add('hidden');
+                        panelSheet.classList.remove('lg:w-[42%]', 'xl:w-[44%]');
+                        panelSheet.classList.add('w-full', 'lg:w-full');
+                        panelInstrument.classList.add('hidden');
+                    } else if (view === 'instrument') {
+                        upperPanels.classList.add('hidden');
+                        panelInstrument.classList.remove('h-48', 'sm:h-56');
+                        panelInstrument.classList.add('flex-1');
+                    }
+                });
+            });
+
+            // QWERTY Keyboard Listeners & Spacebar
+            const pressedKeys = new Set();
+            window.addEventListener('keydown', (e) => {
+                if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+                if (e.code === 'Space') {
+                    e.preventDefault();
+                    if (state.isPlaying) stopPlayback(false);
+                    else startPlayback();
+                    return;
+                }
+                const key = e.key.toLowerCase();
+                if (KEYBOARD_MAP[key] && !pressedKeys.has(key)) {
+                    pressedKeys.add(key);
+                    triggerManualNoteOn(KEYBOARD_MAP[key]);
+                }
+            });
+
+            window.addEventListener('keyup', (e) => {
+                const key = e.key.toLowerCase();
+                if (KEYBOARD_MAP[key]) {
+                    pressedKeys.delete(key);
+                    triggerManualNoteOff(KEYBOARD_MAP[key]);
+                }
+            });
+        }
+
+        // --- BOOTSTRAP ---
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            initTimelineUI();
+            initPianoKeyboardUI();
+            bindControls();
+            loadDemoSequence();
+        });
+    </script>
 </body>
 </html>
