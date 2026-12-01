@@ -476,9 +476,6 @@ if (loopBtn) {
   });
 }
 
-
-
-
 // Initialize
 initTimeline();
 initPiano();

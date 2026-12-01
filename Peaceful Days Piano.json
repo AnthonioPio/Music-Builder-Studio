@@ -1,0 +1,942 @@
+{
+  "bpm": 150,
+  "numBars": 32,
+  "beatsPerBar": 4,
+  "composition": [
+    {
+      "pitch": "G4",
+      "step": 0,
+      "duration": 4
+    },
+    {
+      "pitch": "A4",
+      "step": 4,
+      "duration": 4
+    },
+    {
+      "pitch": "B4",
+      "step": 8,
+      "duration": 8
+    },
+    {
+      "pitch": "A4",
+      "step": 16,
+      "duration": 4
+    },
+    {
+      "pitch": "B4",
+      "step": 20,
+      "duration": 4
+    },
+    {
+      "pitch": "C5",
+      "step": 24,
+      "duration": 8
+    },
+    {
+      "pitch": "B4",
+      "step": 32,
+      "duration": 4
+    },
+    {
+      "pitch": "C5",
+      "step": 36,
+      "duration": 4
+    },
+    {
+      "pitch": "D5",
+      "step": 40,
+      "duration": 8
+    },
+    {
+      "pitch": "B4",
+      "step": 52,
+      "duration": 4
+    },
+    {
+      "pitch": "E5",
+      "step": 64,
+      "duration": 4
+    },
+    {
+      "pitch": "F#5",
+      "step": 68,
+      "duration": 4
+    },
+    {
+      "pitch": "G5",
+      "step": 72,
+      "duration": 8
+    },
+    {
+      "pitch": "F#5",
+      "step": 80,
+      "duration": 4
+    },
+    {
+      "pitch": "E5",
+      "step": 84,
+      "duration": 4
+    },
+    {
+      "pitch": "D5",
+      "step": 88,
+      "duration": 8
+    },
+    {
+      "pitch": "G4",
+      "step": 96,
+      "duration": 8
+    },
+    {
+      "pitch": "D5",
+      "step": 104,
+      "duration": 8
+    },
+    {
+      "pitch": "G3",
+      "step": 8,
+      "duration": 17
+    },
+    {
+      "pitch": "B3",
+      "step": 12,
+      "duration": 4
+    },
+    {
+      "pitch": "D4",
+      "step": 16,
+      "duration": 8
+    },
+    {
+      "pitch": "A3",
+      "step": 24,
+      "duration": 17
+    },
+    {
+      "pitch": "C4",
+      "step": 28,
+      "duration": 4
+    },
+    {
+      "pitch": "E4",
+      "step": 32,
+      "duration": 8
+    },
+    {
+      "pitch": "B3",
+      "step": 40,
+      "duration": 17
+    },
+    {
+      "pitch": "D4",
+      "step": 44,
+      "duration": 4
+    },
+    {
+      "pitch": "F#4",
+      "step": 48,
+      "duration": 8
+    },
+    {
+      "pitch": "D4",
+      "step": 56,
+      "duration": 8
+    },
+    {
+      "pitch": "G4",
+      "step": 56,
+      "duration": 8
+    },
+    {
+      "pitch": "B3",
+      "step": 76,
+      "duration": 4
+    },
+    {
+      "pitch": "F#4",
+      "step": 80,
+      "duration": 8
+    },
+    {
+      "pitch": "B3",
+      "step": 88,
+      "duration": 17
+    },
+    {
+      "pitch": "E3",
+      "step": 72,
+      "duration": 17
+    },
+    {
+      "pitch": "D4",
+      "step": 92,
+      "duration": 4
+    },
+    {
+      "pitch": "G4",
+      "step": 108,
+      "duration": 4
+    },
+    {
+      "pitch": "A4",
+      "step": 112,
+      "duration": 4
+    },
+    {
+      "pitch": "D5",
+      "step": 116,
+      "duration": 4
+    },
+    {
+      "pitch": "F#4",
+      "step": 120,
+      "duration": 8
+    },
+    {
+      "pitch": "D4",
+      "step": 104,
+      "duration": 8
+    },
+    {
+      "pitch": "D4",
+      "step": 120,
+      "duration": 8
+    },
+    {
+      "pitch": "A4",
+      "step": 120,
+      "duration": 8
+    },
+    {
+      "pitch": "G4",
+      "step": 128,
+      "duration": 4
+    },
+    {
+      "pitch": "A4",
+      "step": 132,
+      "duration": 4
+    },
+    {
+      "pitch": "B4",
+      "step": 136,
+      "duration": 8
+    },
+    {
+      "pitch": "A4",
+      "step": 144,
+      "duration": 4
+    },
+    {
+      "pitch": "B4",
+      "step": 148,
+      "duration": 4
+    },
+    {
+      "pitch": "C5",
+      "step": 152,
+      "duration": 8
+    },
+    {
+      "pitch": "B4",
+      "step": 160,
+      "duration": 4
+    },
+    {
+      "pitch": "C5",
+      "step": 164,
+      "duration": 4
+    },
+    {
+      "pitch": "D5",
+      "step": 168,
+      "duration": 8
+    },
+    {
+      "pitch": "G3",
+      "step": 136,
+      "duration": 17
+    },
+    {
+      "pitch": "B3",
+      "step": 140,
+      "duration": 4
+    },
+    {
+      "pitch": "D4",
+      "step": 144,
+      "duration": 8
+    },
+    {
+      "pitch": "A3",
+      "step": 152,
+      "duration": 17
+    },
+    {
+      "pitch": "C4",
+      "step": 156,
+      "duration": 4
+    },
+    {
+      "pitch": "E4",
+      "step": 160,
+      "duration": 8
+    },
+    {
+      "pitch": "B3",
+      "step": 168,
+      "duration": 8
+    },
+    {
+      "pitch": "G4",
+      "step": 172,
+      "duration": 4
+    },
+    {
+      "pitch": "D#4",
+      "step": 176,
+      "duration": 8
+    },
+    {
+      "pitch": "A4",
+      "step": 180,
+      "duration": 4
+    },
+    {
+      "pitch": "E4",
+      "step": 184,
+      "duration": 8
+    },
+    {
+      "pitch": "B4",
+      "step": 188,
+      "duration": 4
+    },
+    {
+      "pitch": "G3",
+      "step": 248,
+      "duration": 8
+    },
+    {
+      "pitch": "G4",
+      "step": 232,
+      "duration": 8
+    },
+    {
+      "pitch": "B4",
+      "step": 248,
+      "duration": 8
+    },
+    {
+      "pitch": "B4",
+      "step": 256,
+      "duration": 4
+    },
+    {
+      "pitch": "C5",
+      "step": 260,
+      "duration": 4
+    },
+    {
+      "pitch": "D5",
+      "step": 264,
+      "duration": 8
+    },
+    {
+      "pitch": "D5",
+      "step": 280,
+      "duration": 8
+    },
+    {
+      "pitch": "D5",
+      "step": 272,
+      "duration": 8
+    },
+    {
+      "pitch": "E5",
+      "step": 288,
+      "duration": 8
+    },
+    {
+      "pitch": "D5",
+      "step": 296,
+      "duration": 8
+    },
+    {
+      "pitch": "G4",
+      "step": 268,
+      "duration": 4
+    },
+    {
+      "pitch": "G4",
+      "step": 276,
+      "duration": 4
+    },
+    {
+      "pitch": "G4",
+      "step": 284,
+      "duration": 4
+    },
+    {
+      "pitch": "G4",
+      "step": 292,
+      "duration": 4
+    },
+    {
+      "pitch": "G4",
+      "step": 300,
+      "duration": 4
+    },
+    {
+      "pitch": "G3",
+      "step": 264,
+      "duration": 17
+    },
+    {
+      "pitch": "F#3",
+      "step": 280,
+      "duration": 17
+    },
+    {
+      "pitch": "F3",
+      "step": 296,
+      "duration": 17
+    },
+    {
+      "pitch": "E3",
+      "step": 312,
+      "duration": 17
+    },
+    {
+      "pitch": "G4",
+      "step": 308,
+      "duration": 4
+    },
+    {
+      "pitch": "D5",
+      "step": 304,
+      "duration": 8
+    },
+    {
+      "pitch": "D5",
+      "step": 312,
+      "duration": 8
+    },
+    {
+      "pitch": "G#4",
+      "step": 316,
+      "duration": 4
+    },
+    {
+      "pitch": "A4",
+      "step": 320,
+      "duration": 4
+    },
+    {
+      "pitch": "B4",
+      "step": 324,
+      "duration": 4
+    },
+    {
+      "pitch": "A3",
+      "step": 328,
+      "duration": 17
+    },
+    {
+      "pitch": "C5",
+      "step": 328,
+      "duration": 8
+    },
+    {
+      "pitch": "G4",
+      "step": 332,
+      "duration": 4
+    },
+    {
+      "pitch": "C5",
+      "step": 336,
+      "duration": 8
+    },
+    {
+      "pitch": "G4",
+      "step": 340,
+      "duration": 4
+    },
+    {
+      "pitch": "G#3",
+      "step": 344,
+      "duration": 17
+    },
+    {
+      "pitch": "G3",
+      "step": 360,
+      "duration": 17
+    },
+    {
+      "pitch": "F#3",
+      "step": 376,
+      "duration": 17
+    },
+    {
+      "pitch": "E4",
+      "step": 332,
+      "duration": 4
+    },
+    {
+      "pitch": "E4",
+      "step": 340,
+      "duration": 4
+    },
+    {
+      "pitch": "G#4",
+      "step": 348,
+      "duration": 4
+    },
+    {
+      "pitch": "C5",
+      "step": 344,
+      "duration": 8
+    },
+    {
+      "pitch": "E4",
+      "step": 348,
+      "duration": 4
+    },
+    {
+      "pitch": "D4",
+      "step": 268,
+      "duration": 4
+    },
+    {
+      "pitch": "D4",
+      "step": 276,
+      "duration": 4
+    },
+    {
+      "pitch": "D4",
+      "step": 284,
+      "duration": 4
+    },
+    {
+      "pitch": "D4",
+      "step": 292,
+      "duration": 4
+    },
+    {
+      "pitch": "D4",
+      "step": 308,
+      "duration": 4
+    },
+    {
+      "pitch": "D4",
+      "step": 316,
+      "duration": 4
+    },
+    {
+      "pitch": "D4",
+      "step": 300,
+      "duration": 4
+    },
+    {
+      "pitch": "G#4",
+      "step": 356,
+      "duration": 4
+    },
+    {
+      "pitch": "E4",
+      "step": 356,
+      "duration": 4
+    },
+    {
+      "pitch": "A4",
+      "step": 364,
+      "duration": 4
+    },
+    {
+      "pitch": "E4",
+      "step": 364,
+      "duration": 4
+    },
+    {
+      "pitch": "A4",
+      "step": 372,
+      "duration": 4
+    },
+    {
+      "pitch": "E4",
+      "step": 372,
+      "duration": 4
+    },
+    {
+      "pitch": "C5",
+      "step": 360,
+      "duration": 8
+    },
+    {
+      "pitch": "D5",
+      "step": 352,
+      "duration": 8
+    },
+    {
+      "pitch": "D4",
+      "step": 380,
+      "duration": 4
+    },
+    {
+      "pitch": "A4",
+      "step": 380,
+      "duration": 4
+    },
+    {
+      "pitch": "C5",
+      "step": 368,
+      "duration": 8
+    },
+    {
+      "pitch": "D4",
+      "step": 388,
+      "duration": 4
+    },
+    {
+      "pitch": "B4",
+      "step": 384,
+      "duration": 4
+    },
+    {
+      "pitch": "C5",
+      "step": 388,
+      "duration": 4
+    },
+    {
+      "pitch": "D5",
+      "step": 392,
+      "duration": 8
+    },
+    {
+      "pitch": "G3",
+      "step": 392,
+      "duration": 17
+    },
+    {
+      "pitch": "D4",
+      "step": 396,
+      "duration": 4
+    },
+    {
+      "pitch": "G4",
+      "step": 396,
+      "duration": 4
+    },
+    {
+      "pitch": "D5",
+      "step": 400,
+      "duration": 8
+    },
+    {
+      "pitch": "G4",
+      "step": 404,
+      "duration": 4
+    },
+    {
+      "pitch": "D4",
+      "step": 404,
+      "duration": 4
+    },
+    {
+      "pitch": "D5",
+      "step": 376,
+      "duration": 4
+    },
+    {
+      "pitch": "F#3",
+      "step": 408,
+      "duration": 17
+    },
+    {
+      "pitch": "D4",
+      "step": 412,
+      "duration": 4
+    },
+    {
+      "pitch": "A4",
+      "step": 412,
+      "duration": 4
+    },
+    {
+      "pitch": "A4",
+      "step": 420,
+      "duration": 4
+    },
+    {
+      "pitch": "D4",
+      "step": 420,
+      "duration": 4
+    },
+    {
+      "pitch": "D5",
+      "step": 408,
+      "duration": 8
+    },
+    {
+      "pitch": "E5",
+      "step": 416,
+      "duration": 4
+    },
+    {
+      "pitch": "F#5",
+      "step": 420,
+      "duration": 4
+    },
+    {
+      "pitch": "G5",
+      "step": 424,
+      "duration": 8
+    },
+    {
+      "pitch": "F#5",
+      "step": 432,
+      "duration": 4
+    },
+    {
+      "pitch": "E5",
+      "step": 436,
+      "duration": 4
+    },
+    {
+      "pitch": "E3",
+      "step": 424,
+      "duration": 17
+    },
+    {
+      "pitch": "G4",
+      "step": 428,
+      "duration": 4
+    },
+    {
+      "pitch": "B4",
+      "step": 428,
+      "duration": 4
+    },
+    {
+      "pitch": "B4",
+      "step": 436,
+      "duration": 4
+    },
+    {
+      "pitch": "G4",
+      "step": 436,
+      "duration": 4
+    },
+    {
+      "pitch": "B3",
+      "step": 440,
+      "duration": 17
+    },
+    {
+      "pitch": "D5",
+      "step": 440,
+      "duration": 8
+    },
+    {
+      "pitch": "D4",
+      "step": 444,
+      "duration": 4
+    },
+    {
+      "pitch": "F#4",
+      "step": 444,
+      "duration": 4
+    },
+    {
+      "pitch": "D4",
+      "step": 452,
+      "duration": 4
+    },
+    {
+      "pitch": "C5",
+      "step": 456,
+      "duration": 8
+    },
+    {
+      "pitch": "B4",
+      "step": 464,
+      "duration": 4
+    },
+    {
+      "pitch": "A4",
+      "step": 468,
+      "duration": 4
+    },
+    {
+      "pitch": "E4",
+      "step": 460,
+      "duration": 4
+    },
+    {
+      "pitch": "G4",
+      "step": 460,
+      "duration": 4
+    },
+    {
+      "pitch": "C4",
+      "step": 456,
+      "duration": 17
+    },
+    {
+      "pitch": "D4",
+      "step": 472,
+      "duration": 17
+    },
+    {
+      "pitch": "G4",
+      "step": 472,
+      "duration": 8
+    },
+    {
+      "pitch": "F#4",
+      "step": 480,
+      "duration": 8
+    },
+    {
+      "pitch": "G3",
+      "step": 488,
+      "duration": 8
+    },
+    {
+      "pitch": "G4",
+      "step": 488,
+      "duration": 8
+    },
+    {
+      "pitch": "G4",
+      "step": 500,
+      "duration": 4
+    },
+    {
+      "pitch": "C4",
+      "step": 492,
+      "duration": 4
+    },
+    {
+      "pitch": "D4",
+      "step": 496,
+      "duration": 4
+    },
+    {
+      "pitch": "F#5",
+      "step": 176,
+      "duration": 8
+    },
+    {
+      "pitch": "G5",
+      "step": 184,
+      "duration": 8
+    },
+    {
+      "pitch": "F#5",
+      "step": 192,
+      "duration": 4
+    },
+    {
+      "pitch": "E5",
+      "step": 196,
+      "duration": 4
+    },
+    {
+      "pitch": "A3",
+      "step": 200,
+      "duration": 17
+    },
+    {
+      "pitch": "C5",
+      "step": 216,
+      "duration": 4
+    },
+    {
+      "pitch": "D4",
+      "step": 216,
+      "duration": 17
+    },
+    {
+      "pitch": "A4",
+      "step": 200,
+      "duration": 8
+    },
+    {
+      "pitch": "G4",
+      "step": 208,
+      "duration": 8
+    },
+    {
+      "pitch": "G3",
+      "step": 232,
+      "duration": 8
+    },
+    {
+      "pitch": "C4",
+      "step": 236,
+      "duration": 4
+    },
+    {
+      "pitch": "D4",
+      "step": 240,
+      "duration": 4
+    },
+    {
+      "pitch": "G4",
+      "step": 244,
+      "duration": 4
+    },
+    {
+      "pitch": "D4",
+      "step": 248,
+      "duration": 8
+    },
+    {
+      "pitch": "B4",
+      "step": 220,
+      "duration": 4
+    },
+    {
+      "pitch": "A4",
+      "step": 224,
+      "duration": 8
+    },
+    {
+      "pitch": "F#4",
+      "step": 220,
+      "duration": 4
+    },
+    {
+      "pitch": "E4",
+      "step": 208,
+      "duration": 8
+    },
+    {
+      "pitch": "G4",
+      "step": 448,
+      "duration": 4
+    },
+    {
+      "pitch": "D5",
+      "step": 200,
+      "duration": 8
+    },
+    {
+      "pitch": "D4",
+      "step": 504,
+      "duration": 8
+    },
+    {
+      "pitch": "B3",
+      "step": 504,
+      "duration": 8
+    },
+    {
+      "pitch": "G3",
+      "step": 504,
+      "duration": 8
+    }
+  ]
+}
