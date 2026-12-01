@@ -307,40 +307,85 @@ function renderSheetMusic() {
   output.innerHTML = '';
 
   const { Renderer, Stave, StaveNote, Voice, Formatter, Accidental } = Vex.Flow;
+  
+  const barsPerRow = 4;
+  const numRows = Math.ceil(numBars / barsPerRow);
+  const rendererWidth = 750;
+  const rowHeight = 130;
+  const rendererHeight = Math.max(200, numRows * rowHeight + 40);
+
   const renderer = new Renderer(output, Renderer.Backends.SVG);
-  renderer.resize(Math.max(750, numBars * 150), 200);
+  renderer.resize(rendererWidth, rendererHeight);
   const context = renderer.getContext();
 
-  const stave = new Stave(10, 30, Math.max(700, numBars * 140 - 50));
-  stave.addClef('treble').addTimeSignature(`${beatsPerBar}/4`).setContext(context).draw();
-
-  if (composition.length === 0) return;
-
-  const sorted = [...composition].sort((a, b) => a.step - b.step);
   const durationMap = { 16: 'w', 8: 'h', 4: 'q', 2: '8', 1: '16' };
 
-  const vexNotes = sorted.map(n => {
-    const keyName = n.pitch.slice(0, -1).toLowerCase();
-    const octave = n.pitch.slice(-1);
-    const vfDuration = durationMap[n.duration] || 'q';
+  // Loop through each row (system)
+  for (let r = 0; r < numRows; r++) {
+    const startBar = r * barsPerRow;
+    const endBar = Math.min(numBars, startBar + barsPerRow);
+    const barCountInRow = endBar - startBar;
 
-    const staveNote = new StaveNote({
-      keys: [`${keyName}/${octave}`],
-      duration: vfDuration
-    });
+    const startX = 10;
+    const availableWidth = rendererWidth - 20;
+    const barWidth = availableWidth / barCountInRow;
 
-    if (keyName.includes('#')) {
-      staveNote.addModifier(new Accidental('#'));
+    let currentX = startX;
+    const yCoord = 20 + (r * rowHeight);
+
+    // Loop through each bar in the current row
+    for (let b = startBar; b < endBar; b++) {
+      const isFirstBarOverall = (b === 0);
+      const isFirstBarOfRow = (b === startBar);
+
+      const stave = new Stave(currentX, yCoord, barWidth);
+
+      // Add clef and time signature on the first bar, and treble clef on the start of new rows
+      if (isFirstBarOverall) {
+        stave.addClef('treble').addTimeSignature(`${beatsPerBar}/4`);
+      } else if (isFirstBarOfRow) {
+        stave.addClef('treble');
+      }
+
+      stave.setContext(context).draw();
+
+      // Filter notes belonging to this specific bar
+      const barStartStep = b * stepsPerBar;
+      const barEndStep = (b + 1) * stepsPerBar;
+
+      const barNotes = composition
+        .filter(n => n.step >= barStartStep && n.step < barEndStep)
+        .sort((a, b) => a.step - b.step);
+
+      if (barNotes.length > 0) {
+        const vexNotes = barNotes.map(n => {
+          const keyName = n.pitch.slice(0, -1).toLowerCase();
+          const octave = n.pitch.slice(-1);
+          const vfDuration = durationMap[n.duration] || 'q';
+
+          const staveNote = new StaveNote({
+            keys: [`${keyName}/${octave}`],
+            duration: vfDuration
+          });
+
+          if (keyName.includes('#')) {
+            staveNote.addModifier(new Accidental('#'));
+          }
+          return staveNote;
+        });
+
+        const voice = new Voice({ num_beats: beatsPerBar, beat_value: 4 }).setStrict(false);
+        voice.addTickables(vexNotes);
+
+        new Formatter().joinVoices([voice]).format([voice], barWidth - 40);
+        voice.draw(context, stave);
+      }
+
+      currentX += barWidth;
     }
-    return staveNote;
-  });
-
-  const voice = new Voice({ num_beats: numBars * beatsPerBar, beat_value: 4 }).setStrict(false);
-  voice.addTickables(vexNotes);
-
-  new Formatter().joinVoices([voice]).format([voice], Math.max(600, numBars * 130));
-  voice.draw(context, stave);
+  }
 }
+
 
 // --- 5. VIEW 3: INSTRUMENT VIEW (PIANO) ---
 function initPiano() {
