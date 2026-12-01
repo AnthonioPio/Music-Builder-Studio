@@ -1,0 +1,406 @@
+:root {
+    --bg-dark: #121216;
+    --bg-panel: #1a1a24;
+    --bg-hover: #262636;
+    --accent: #6366f1;
+    --accent-hover: #4f46e5;
+    --accent-glow: rgba(99, 102, 241, 0.4);
+    --text-main: #f3f4f6;
+    --text-muted: #9ca3af;
+    --border: #2e2e3e;
+    --key-white: #f8fafc;
+    --key-black: #0f172a;
+    --key-active: #818cf8;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+body {
+    background-color: var(--bg-dark);
+    color: var(--text-main);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* Header & Navigation */
+.app-header {
+    height: 60px;
+    background-color: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+}
+
+.logo h1 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+.logo span {
+    color: var(--accent);
+}
+
+.view-nav {
+    display: flex;
+    gap: 8px;
+}
+
+.nav-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    padding: 8px 16px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.nav-btn:hover {
+    color: var(--text-main);
+    background-color: var(--bg-hover);
+}
+
+.nav-btn.active {
+    color: var(--text-main);
+    background-color: var(--accent);
+}
+
+.header-controls {
+    display: flex;
+    gap: 10px;
+}
+
+.btn {
+    background-color: var(--bg-hover);
+    color: var(--text-main);
+    border: 1px solid var(--border);
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.btn:hover {
+    background-color: var(--border);
+}
+
+.primary-btn {
+    background-color: var(--accent);
+    border-color: var(--accent);
+}
+
+.primary-btn:hover {
+    background-color: var(--accent-hover);
+}
+
+.record-btn {
+    border-color: #ef4444;
+    color: #ef4444;
+}
+
+.record-btn.recording {
+    background-color: #ef4444;
+    color: white;
+    animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+    0% { opacity: 1; }
+    50% { opacity: 0.5; }
+    100% { opacity: 1; }
+}
+
+/* App Container & Views */
+.app-container {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+}
+
+.view-pane {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: none;
+    flex-direction: column;
+    background-color: var(--bg-dark);
+}
+
+.view-pane.active {
+    display: flex;
+}
+
+/* Timeline View */
+.timeline-toolbar {
+    height: 50px;
+    background-color: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    gap: 20px;
+    font-size: 0.85rem;
+}
+
+.tool-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.tool-group.right {
+    margin-left: auto;
+}
+
+.tool-group input[type="range"] {
+    accent-color: var(--accent);
+}
+
+.tip {
+    color: var(--text-muted);
+    font-style: italic;
+    font-size: 0.8rem;
+}
+
+.small-btn {
+    padding: 4px 10px;
+    font-size: 0.75rem;
+}
+
+.timeline-workspace {
+    flex: 1;
+    display: flex;
+    position: relative;
+    overflow: hidden;
+}
+
+.sticky-labels {
+    width: 90px;
+    background-color: var(--bg-panel);
+    border-right: 1px solid var(--border);
+    z-index: 10;
+    overflow-y: hidden;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.pitch-label {
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+}
+
+.pitch-label.black-key-label {
+    background-color: rgba(0, 0, 0, 0.2);
+    color: #64748b;
+}
+
+.timeline-scroll-container {
+    flex: 1;
+    overflow: auto;
+    position: relative;
+    background-image: linear-gradient(to right, var(--border) 1px, transparent 1px);
+    background-size: 40px 24px;
+}
+
+.timeline-grid {
+    position: relative;
+    height: 100%;
+    min-width: 1600px;
+}
+
+.timeline-row {
+    height: 24px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+    position: relative;
+    cursor: crosshair;
+}
+
+.timeline-row.black-row {
+    background-color: rgba(0, 0, 0, 0.15);
+}
+
+.timeline-note {
+    position: absolute;
+    top: 2px;
+    height: 20px;
+    background-color: var(--accent);
+    border-radius: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    padding-left: 6px;
+    font-size: 0.7rem;
+    color: white;
+    user-select: none;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+.timeline-note:hover {
+    background-color: var(--accent-hover);
+}
+
+.playhead {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background-color: #f43f5e;
+    z-index: 20;
+    pointer-events: none;
+    transform: translateX(0px);
+}
+
+/* Instrument View */
+.instrument-header {
+    padding: 20px;
+    background-color: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    text-align: center;
+}
+
+.instrument-header h2 {
+    font-size: 1.5rem;
+    margin-bottom: 6px;
+}
+
+.instrument-header p {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.piano-container-wrapper {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: radial-gradient(circle at center, #1e1e2f 0%, #121216 100%);
+    overflow-x: auto;
+}
+
+.full-piano {
+    display: flex;
+    position: relative;
+    background-color: #000;
+    padding: 10px;
+    border-radius: 12px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+    height: 260px;
+}
+
+.piano-key {
+    position: relative;
+    cursor: pointer;
+    border-radius: 0 0 6px 6px;
+    transition: background 0.05s ease;
+    user-select: none;
+}
+
+.piano-key.white {
+    width: 36px;
+    height: 240px;
+    background-color: var(--key-white);
+    border: 1px solid #cbd5e1;
+    z-index: 1;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 10px;
+    color: #64748b;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.piano-key.white:hover, .piano-key.white.active {
+    background-color: #e2e8f0;
+}
+
+.piano-key.white.active {
+    background-color: var(--key-active);
+    color: white;
+}
+
+.piano-key.black {
+    width: 24px;
+    height: 150px;
+    background-color: var(--key-black);
+    position: absolute;
+    z-index: 2;
+    border-radius: 0 0 4px 4px;
+    border: 1px solid #334155;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 8px;
+    color: #94a3b8;
+    font-size: 0.65rem;
+}
+
+.piano-key.black:hover, .piano-key.black.active {
+    background-color: #334155;
+}
+
+.piano-key.black.active {
+    background-color: var(--accent);
+    color: white;
+}
+
+/* Sheet View */
+.sheet-header {
+    padding: 20px;
+    background-color: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    text-align: center;
+}
+
+.sheet-header h2 {
+    font-size: 1.5rem;
+    margin-bottom: 6px;
+}
+
+.sheet-header p {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.sheet-container {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #fafaf9;
+    color: #1c1917;
+    overflow: auto;
+    padding: 20px;
+}
+
+#sheet-svg {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}

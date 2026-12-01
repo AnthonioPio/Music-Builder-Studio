@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AetherStudio - Music Creation App</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="app-header">
+        <div class="logo">
+            <h1>Aether<span>Studio</span></h1>
+        </div>
+        <nav class="view-nav">
+            <button class="nav-btn active" data-view="split">Studio Split</button>
+            <button class="nav-btn" data-view="timeline">Timeline View</button>
+            <button class="nav-btn" data-view="instrument">Instrument View</button>
+            <button class="nav-btn" data-view="sheet">Music Sheet View</button>
+        </nav>
+        <div class="header-controls">
+            <button id="master-play-btn" class="btn primary-btn">▶ Play</button>
+            <button id="master-stop-btn" class="btn">⏹ Stop</button>
+            <button id="record-btn" class="btn record-btn">⏺ Record</button>
+        </div>
+    </header>
+
+    <main class="app-container">
+        <!-- TIMELINE VIEW -->
+        <section id="timeline-view" class="view-pane active">
+            <div class="timeline-toolbar">
+                <div class="tool-group">
+                    <label>BPM: <span id="bpm-val">120</span></label>
+                    <input type="range" id="bpm-slider" min="60" max="180" value="120">
+                </div>
+                <div class="tool-group">
+                    <label>Zoom: <span id="zoom-val">100</span>%</label>
+                    <input type="range" id="zoom-slider" min="50" max="200" value="100">
+                </div>
+                <div class="tool-group">
+                    <span class="tip">💡 Click & drag on the piano roll to create and size notes!</span>
+                </div>
+                <div class="tool-group right">
+                    <button id="clear-timeline" class="btn small-btn">Clear Timeline</button>
+                </div>
+            </div>
+            <div class="timeline-workspace">
+                <div id="sticky-labels" class="sticky-labels"></div>
+                <div class="timeline-scroll-container" id="timeline-scroll">
+                    <div id="timeline-grid" class="timeline-grid">
+                        <div class="playhead" id="playhead"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- INSTRUMENT VIEW -->
+        <section id="instrument-view" class="view-pane">
+            <div class="instrument-header">
+                <h2>Full-Size Grand Piano</h2>
+                <p>Play using your mouse, touch, or computer keyboard (A–K keys for white keys, W–E–T–Y–U for black keys).</p>
+            </div>
+            <div class="piano-container-wrapper">
+                <div id="full-piano" class="full-piano"></div>
+            </div>
+        </section>
+
+        <!-- MUSIC SHEET VIEW -->
+        <section id="sheet-view" class="view-pane">
+            <div class="sheet-header">
+                <h2>Live Music Sheet Notation</h2>
+                <p>Real-time standard treble clef notation generated from your timeline notes.</p>
+            </div>
+            <div class="sheet-container">
+                <svg id="sheet-svg" width="1000" height="300" viewBox="0 0 1000 300">
+                    <!-- Staff lines will be rendered here dynamically -->
+                </svg>
+            </div>
+        </section>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>
