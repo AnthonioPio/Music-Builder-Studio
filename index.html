@@ -1,92 +1,160 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-  <meta name="theme-color" content="#10131a">
-  <title>Touch Composer</title>
-  <link rel="stylesheet" href="css/styles.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Web Music Studio</title>
+    <link rel="stylesheet" href="css/style.css">
+    <!-- Tone.js CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
 </head>
 <body>
-  <div id="app">
-    <header class="topbar" aria-label="Project controls">
-      <button id="returnBtn" class="icon-btn" title="Return (Home)" aria-label="Return">↩</button>
-      <button id="playBtn" class="icon-btn primary" title="Play/Stop (Space)" aria-label="Play">▶</button>
-      <button id="loopBtn" class="icon-btn" title="Loop (L)" aria-label="Loop">⟳</button>
-      <button id="effectsBtn" class="icon-btn" title="Effects" aria-label="Effects">✨</button>
-      <label>Bars <input id="barsInput" type="number" min="1" max="128" value="8"></label>
-      <label>BPM <input id="bpmInput" type="number" min="30" max="300" value="120"></label>
-      <label>Beats <input id="beatsInput" type="number" min="2" max="12" value="4"></label>
-      <button id="importBtn" class="text-btn">Import JSON</button>
-      <button id="exportBtn" class="text-btn">Export JSON</button>
-      <button id="wavBtn" class="text-btn">Export WAV</button>
-      <button id="projectsBtn" class="text-btn">Projects</button>
-      <button id="clearBtn" class="text-btn danger">Clear all</button>
-      <input id="fileInput" type="file" accept="application/json" hidden>
-    </header>
-
-    <nav class="view-tabs" aria-label="Views">
-      <button data-view="timeline" class="active">Timeline</button>
-      <button data-view="sheet">Music Sheet</button>
-    </nav>
-
-    <main>
-      <section id="timelineView" class="view active">
-        <div class="workspace">
-          <div class="timeline-shell" id="timelineShell">
-            <div class="corner">Pitch</div>
-            <canvas id="rulerCanvas" class="ruler"></canvas>
-            <canvas id="labelsCanvas" class="labels"></canvas>
-            <div id="scrollPane" class="scroll-pane">
-              <canvas id="timelineCanvas"></canvas>
+    <div id="app-container">
+        <!-- Top Toolbar -->
+        <header id="top-toolbar">
+            <div class="toolbar-group">
+                <button id="btn-play" class="tb-btn" title="Play/Stop">▶</button>
+                <button id="btn-return" class="tb-btn" title="Return">⏮</button>
+                <button id="btn-loop" class="tb-btn" title="Loop">🔁</button>
+                <button id="btn-effects" class="tb-btn" title="Effects">🎛️</button>
             </div>
-          </div>
-          <aside id="inspector" class="inspector collapsed">
-            <button id="inspectorToggle" class="collapse-btn" title="Inspector">◀</button>
-            <div class="inspector-content">
-              <h2>Inspector</h2>
-              <div id="noteInspector"><p>Select a note.</p></div>
-              <hr>
-              <h3>Isolation</h3>
-              <label><input id="isolationEnabled" type="checkbox"> Enable A–B</label>
-              <div class="two-col">
-                <label>Point A <input id="pointA" type="number" min="1" step="0.25" value="1"></label>
-                <label>Point B <input id="pointB" type="number" min="1" step="0.25" value="4"></label>
-              </div>
-              <hr>
-              <h3>Layers</h3>
-              <div id="layersList"></div>
-              <button id="addLayerBtn" class="wide">+ Layer</button>
-              <hr>
-              <h3>Sections</h3>
-              <div id="sectionsList"></div>
-              <button id="addSectionBtn" class="wide">+ Section</button>
+            <div class="toolbar-group config-group">
+                <label>Bars: <input type="number" id="inp-bars" value="8" min="1" max="64"></label>
+                <label>BPM: <input type="number" id="inp-bpm" value="120" min="40" max="240"></label>
+                <label>Beats/Bar: <input type="number" id="inp-beats" value="4" min="1" max="12"></label>
             </div>
-          </aside>
+            <div class="toolbar-group">
+                <button id="btn-import-export" class="tb-btn" title="Import/Export JSON">📁</button>
+                <button id="btn-export-wav" class="tb-btn" title="Export WAV">🎵</button>
+                <button id="btn-project-mgr" class="tb-btn" title="Project Manager">📂</button>
+                <button id="btn-clear" class="tb-btn danger" title="Clear All">🗑️</button>
+            </div>
+        </header>
+
+        <!-- Main Workspace Area -->
+        <div id="workspace">
+            <!-- View Switcher Tabs -->
+            <nav id="view-switcher">
+                <button class="view-tab active" data-view="timeline">Timeline View</button>
+                <button class="view-tab" data-view="sheet">Music Sheet View</button>
+            </nav>
+
+            <!-- Views Container -->
+            <div id="views-container">
+                <!-- Timeline View -->
+                <div id="view-timeline" class="view-panel active">
+                    <div class="timeline-container">
+                        <div class="timeline-header-area">
+                            <div class="frozen-label-header">Note / Layer</div>
+                            <div class="timeline-ruler-container" id="timeline-ruler">
+                                <!-- Ruler markings generated via JS -->
+                            </div>
+                        </div>
+                        <div class="timeline-body-area" id="timeline-body">
+                            <div class="frozen-labels-col" id="frozen-labels">
+                                <!-- 7 Octaves rendered via JS -->
+                            </div>
+                            <div class="timeline-grid-canvas-wrap" id="timeline-grid-wrap">
+                                <canvas id="timeline-canvas"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Floating Toolbar at Bottom Center -->
+                    <div id="floating-toolbar">
+                        <button class="tool-btn active" data-tool="draw" title="Draw Note [D]">✏️</button>
+                        <button class="tool-btn" data-tool="move" title="Move Note [M]">✋</button>
+                        <button class="tool-btn" data-tool="erase" title="Erase Note [E]">🧹</button>
+                        <button class="tool-btn" data-tool="select" title="Select Tool [S]">⌖</button>
+                        <button class="tool-btn" data-tool="pan" title="Pan Tool [P]">↔️</button>
+                        <button class="tool-btn" data-tool="zoomin" title="Zoom In [+]">🔍+</button>
+                        <button class="tool-btn" data-tool="zoomout" title="Zoom Out [-]">🔍-</button>
+                        <button class="tool-btn" data-tool="copy" title="Copy [Ctrl+C]">📋</button>
+                        <button class="tool-btn" data-tool="paste" title="Paste [Ctrl+V]">📥</button>
+                    </div>
+
+                    <!-- Collapsible Inspector Sidebar -->
+                    <aside id="inspector-sidebar" class="collapsed">
+                        <button id="inspector-toggle">◀</button>
+                        <div class="inspector-content">
+                            <h3>Inspector</h3>
+                            <div id="inspector-details">
+                                <p>Select a note or configure layers/sections.</p>
+                            </div>
+                            <hr>
+                            <h4>Layers</h4>
+                            <div id="layer-manager">
+                                <button id="btn-add-layer">+ Add Layer</button>
+                                <div id="layer-list"></div>
+                            </div>
+                            <hr>
+                            <h4>Sections</h4>
+                            <div id="section-manager">
+                                <button id="btn-add-section">+ Add Section</button>
+                                <div id="section-list"></div>
+                            </div>
+                        </div>
+                    </aside>
+                </div>
+
+                <!-- Music Sheet View -->
+                <div id="view-sheet" class="view-panel">
+                    <div id="sheet-container">
+                        <div class="sheet-controls">
+                            <h2>Interactive Grand Staff Score</h2>
+                            <p>Automatically linked from timeline notes (4 bars per row, Treble & Bass clefs).</p>
+                        </div>
+                        <div id="sheet-score-canvas-wrap">
+                            <canvas id="sheet-canvas"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
 
-        <div class="floating-tools" role="toolbar" aria-label="Timeline tools">
-          <button data-tool="draw" class="active" title="Draw (D)" aria-label="Draw">✎</button>
-          <button data-tool="move" title="Move (M)" aria-label="Move">↔</button>
-          <button data-tool="erase" title="Erase (E)" aria-label="Erase">⌫</button>
-          <button data-tool="select" title="Select (S)" aria-label="Select">▱</button>
-          <button data-tool="pan" title="Pan (H)" aria-label="Pan">✋</button>
-          <button id="zoomOutBtn" title="Zoom out (-)" aria-label="Zoom out">−</button>
-          <button id="zoomInBtn" title="Zoom in (+)" aria-label="Zoom in">＋</button>
-          <button id="copyBtn" title="Copy (Ctrl/Cmd+C)" aria-label="Copy">⧉</button>
-          <button id="pasteBtn" title="Paste (Ctrl/Cmd+V)" aria-label="Paste">▣</button>
+        <!-- Effects Modal -->
+        <div id="effects-modal" class="modal hidden">
+            <div class="modal-content">
+                <h2>Tone & Effects Configuration</h2>
+                <div class="form-group">
+                    <label>Effect Preset:</label>
+                    <select id="effect-select">
+                        <option value="none">1. No Effect (Grand Piano)</option>
+                        <option value="reverb">2. Reverb</option>
+                        <option value="delay">3. Delay</option>
+                        <option value="acoustic">4. Acoustic Guitar Simulation</option>
+                        <option value="saxophone">5. Saxophone Simulation</option>
+                    </select>
+                </div>
+                <div id="effect-parameters">
+                    <!-- Dynamic sliders/inputs injected by JS -->
+                </div>
+                <div class="modal-buttons">
+                    <button id="close-effects-modal">Close</button>
+                </div>
+            </div>
         </div>
-      </section>
 
-      <section id="sheetView" class="view"><div id="sheetPages" class="sheet-pages"></div></section>
-    </main>
-  </div>
+        <!-- Project Manager Modal -->
+        <div id="project-modal" class="modal hidden">
+            <div class="modal-content">
+                <h2>Project Manager</h2>
+                <p>Save, load, or manage local project states.</p>
+                <div class="project-actions">
+                    <button id="proj-save-local">Save to LocalStorage</button>
+                    <button id="proj-load-local">Load from LocalStorage</button>
+                    <input type="file" id="json-file-input" accept=".json" style="display:none">
+                    <button id="proj-import-json">Import JSON File</button>
+                    <button id="proj-export-json">Export JSON File</button>
+                </div>
+                <div class="modal-buttons">
+                    <button id="close-project-modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
 
-  <dialog id="effectsDialog"><form method="dialog" class="dialog-card"><div class="dialog-head"><h2>Layer tone and effects</h2><button value="cancel" aria-label="Close">✕</button></div><label>Layer <select id="effectLayer"></select></label><div id="effectControls"></div></form></dialog>
-  <dialog id="projectsDialog"><form method="dialog" class="dialog-card"><div class="dialog-head"><h2>Project manager</h2><button value="cancel" aria-label="Close">✕</button></div><label>Project name <input id="projectName" value="Untitled"></label><div class="project-actions"><button id="saveProjectBtn" type="button">Save</button><button id="newProjectBtn" type="button">New</button></div><div id="projectList"></div></form></dialog>
-  <div id="toast" class="toast" role="status"></div>
-
-  <script src="https://cdn.jsdelivr.net/npm/tone@15.1.22/build/Tone.js"></script>
-  <script type="module" src="js/app.js"></script>
+    <!-- Modular JS entry point -->
+    <script type="module" src="js/main.js"></script>
 </body>
 </html>
