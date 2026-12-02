@@ -1,127 +1,92 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Web Music Studio</title>
-  <link rel="stylesheet" href="css/main.css">
-  <link rel="stylesheet" href="css/components.css">
-  <!-- Tone.js & Lucide Icons via CDN -->
-  <script src="https://unpkg.com/tone@14.7.77/build/Tone.js"></script>
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#10131a">
+  <title>Touch Composer</title>
+  <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
-  <!-- TOP TOOLBAR -->
-  <header id="top-toolbar" class="toolbar">
-    <div class="toolbar-group">
-      <button id="btn-play" class="icon-btn primary" title="Play/Stop (Space)"><i data-lucide="play"></i></button>
-      <button id="btn-loop" class="icon-btn" title="Toggle Loop (L)"><i data-lucide="repeat"></i></button>
-      <button id="btn-effects" class="btn-labeled" title="Layer Tone & Effects"><i data-lucide="sliders"></i><span>Effects</span></button>
-    </div>
+  <div id="app">
+    <header class="topbar" aria-label="Project controls">
+      <button id="returnBtn" class="icon-btn" title="Return (Home)" aria-label="Return">↩</button>
+      <button id="playBtn" class="icon-btn primary" title="Play/Stop (Space)" aria-label="Play">▶</button>
+      <button id="loopBtn" class="icon-btn" title="Loop (L)" aria-label="Loop">⟳</button>
+      <button id="effectsBtn" class="icon-btn" title="Effects" aria-label="Effects">✨</button>
+      <label>Bars <input id="barsInput" type="number" min="1" max="128" value="8"></label>
+      <label>BPM <input id="bpmInput" type="number" min="30" max="300" value="120"></label>
+      <label>Beats <input id="beatsInput" type="number" min="2" max="12" value="4"></label>
+      <button id="importBtn" class="text-btn">Import JSON</button>
+      <button id="exportBtn" class="text-btn">Export JSON</button>
+      <button id="wavBtn" class="text-btn">Export WAV</button>
+      <button id="projectsBtn" class="text-btn">Projects</button>
+      <button id="clearBtn" class="text-btn danger">Clear all</button>
+      <input id="fileInput" type="file" accept="application/json" hidden>
+    </header>
 
-    <div class="toolbar-group">
-      <label class="input-pill" title="Number of Bars">
-        <span>Bars</span>
-        <input type="number" id="input-bars" min="1" max="64" value="8">
-      </label>
-      <label class="input-pill" title="Tempo (BPM)">
-        <span>BPM</span>
-        <input type="number" id="input-bpm" min="40" max="240" value="120">
-      </label>
-    </div>
+    <nav class="view-tabs" aria-label="Views">
+      <button data-view="timeline" class="active">Timeline</button>
+      <button data-view="sheet">Music Sheet</button>
+    </nav>
 
-    <div class="toolbar-group view-switcher">
-      <button class="view-tab active" data-view="timeline">Timeline</button>
-      <button class="view-tab" data-view="sheet">Music Sheet</button>
-    </div>
-
-    <div class="toolbar-group">
-      <button id="btn-json" class="icon-btn" title="Import / Export JSON"><i data-lucide="file-json"></i></button>
-      <button id="btn-wav" class="icon-btn" title="Export WAV Audio"><i data-lucide="download"></i></button>
-      <button id="btn-projects" class="icon-btn" title="Project Manager"><i data-lucide="folder"></i></button>
-      <button id="btn-clear" class="icon-btn danger" title="Clear All Notes"><i data-lucide="trash-2"></i></button>
-    </div>
-  </header>
-
-  <!-- MAIN WORKSPACE -->
-  <main id="workspace">
-    <!-- TIMELINE VIEW -->
-    <section id="view-timeline" class="view-container active">
-      <div class="timeline-grid-wrapper">
-        <div class="corner-spacer">Notes</div>
-        <canvas id="ruler-canvas"></canvas>
-        <canvas id="piano-canvas"></canvas>
-        <div id="grid-scroll-container">
-          <canvas id="grid-canvas"></canvas>
-        </div>
-      </div>
-
-      <!-- FLOATING BOTTOM TOOLBAR -->
-      <div id="floating-toolbar" class="floating-bar">
-        <button class="tool-btn active" data-tool="draw" title="Draw Note (D)"><i data-lucide="pencil"></i></button>
-        <button class="tool-btn" data-tool="move" title="Move Note (M)"><i data-lucide="move"></i></button>
-        <button class="tool-btn" data-tool="erase" title="Erase Note (E)"><i data-lucide="eraser"></i></button>
-        <button class="tool-btn" data-tool="select" title="Select Box (S)"><i data-lucide="box-select"></i></button>
-        <button class="tool-btn" data-tool="pan" title="Pan View (H)"><i data-lucide="hand"></i></button>
-        <div class="divider"></div>
-        <button id="btn-zoom-in" class="tool-btn" title="Zoom Horizontal In (+)"><i data-lucide="zoom-in"></i></button>
-        <button id="btn-zoom-out" class="tool-btn" title="Zoom Horizontal Out (-)"><i data-lucide="zoom-out"></i></button>
-        <div class="divider"></div>
-        <button id="btn-copy" class="tool-btn" title="Copy Selected (Ctrl+C)"><i data-lucide="copy"></i></button>
-        <button id="btn-paste" class="tool-btn" title="Paste Notes (Ctrl+V)"><i data-lucide="clipboard-paste"></i></button>
-      </div>
-
-      <!-- COLLAPSIBLE RIGHT INSPECTOR SIDEBAR -->
-      <aside id="inspector-sidebar" class="sidebar">
-        <button id="btn-toggle-inspector" class="sidebar-toggle" title="Toggle Inspector">
-          <i data-lucide="chevron-right"></i>
-        </button>
-        <div class="sidebar-content">
-          <h3>Layers</h3>
-          <div id="layers-list" class="list-box"></div>
-          <button id="btn-add-layer" class="btn-small">+ Add Layer</button>
-
-          <hr>
-          <h3>Sections (By Bar)</h3>
-          <div id="sections-list" class="list-box"></div>
-          <button id="btn-add-section" class="btn-small">+ Add Section</button>
-
-          <hr>
-          <h3>Loop Isolation (A - B)</h3>
-          <div class="row-inputs">
-            <label>A (Bar) <input type="number" id="input-loop-a" min="1" value="1"></label>
-            <label>B (Bar) <input type="number" id="input-loop-b" min="1" value="4"></label>
+    <main>
+      <section id="timelineView" class="view active">
+        <div class="workspace">
+          <div class="timeline-shell" id="timelineShell">
+            <div class="corner">Pitch</div>
+            <canvas id="rulerCanvas" class="ruler"></canvas>
+            <canvas id="labelsCanvas" class="labels"></canvas>
+            <div id="scrollPane" class="scroll-pane">
+              <canvas id="timelineCanvas"></canvas>
+            </div>
           </div>
-          <label class="checkbox-row"><input type="checkbox" id="chk-isolate-ab"> Isolate A-B Range</label>
-
-          <hr>
-          <h3>Note Properties</h3>
-          <div id="note-inspector-fields">
-            <p class="muted-text">Select a note to edit properties.</p>
-          </div>
+          <aside id="inspector" class="inspector collapsed">
+            <button id="inspectorToggle" class="collapse-btn" title="Inspector">◀</button>
+            <div class="inspector-content">
+              <h2>Inspector</h2>
+              <div id="noteInspector"><p>Select a note.</p></div>
+              <hr>
+              <h3>Isolation</h3>
+              <label><input id="isolationEnabled" type="checkbox"> Enable A–B</label>
+              <div class="two-col">
+                <label>Point A <input id="pointA" type="number" min="1" step="0.25" value="1"></label>
+                <label>Point B <input id="pointB" type="number" min="1" step="0.25" value="4"></label>
+              </div>
+              <hr>
+              <h3>Layers</h3>
+              <div id="layersList"></div>
+              <button id="addLayerBtn" class="wide">+ Layer</button>
+              <hr>
+              <h3>Sections</h3>
+              <div id="sectionsList"></div>
+              <button id="addSectionBtn" class="wide">+ Section</button>
+            </div>
+          </aside>
         </div>
-      </aside>
-    </section>
 
-    <!-- MUSIC SHEET VIEW -->
-    <section id="view-sheet" class="view-container">
-      <div class="sheet-scroll-area">
-        <canvas id="sheet-canvas"></canvas>
-      </div>
-    </section>
-  </main>
+        <div class="floating-tools" role="toolbar" aria-label="Timeline tools">
+          <button data-tool="draw" class="active" title="Draw (D)" aria-label="Draw">✎</button>
+          <button data-tool="move" title="Move (M)" aria-label="Move">↔</button>
+          <button data-tool="erase" title="Erase (E)" aria-label="Erase">⌫</button>
+          <button data-tool="select" title="Select (S)" aria-label="Select">▱</button>
+          <button data-tool="pan" title="Pan (H)" aria-label="Pan">✋</button>
+          <button id="zoomOutBtn" title="Zoom out (-)" aria-label="Zoom out">−</button>
+          <button id="zoomInBtn" title="Zoom in (+)" aria-label="Zoom in">＋</button>
+          <button id="copyBtn" title="Copy (Ctrl/Cmd+C)" aria-label="Copy">⧉</button>
+          <button id="pasteBtn" title="Paste (Ctrl/Cmd+V)" aria-label="Paste">▣</button>
+        </div>
+      </section>
 
-  <!-- MODAL OVERLAY -->
-  <div id="modal-overlay" class="modal-backdrop hidden">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h2 id="modal-title">Modal</h2>
-        <button id="btn-close-modal" class="icon-btn"><i data-lucide="x"></i></button>
-      </div>
-      <div id="modal-body" class="modal-body"></div>
-    </div>
+      <section id="sheetView" class="view"><div id="sheetPages" class="sheet-pages"></div></section>
+    </main>
   </div>
 
+  <dialog id="effectsDialog"><form method="dialog" class="dialog-card"><div class="dialog-head"><h2>Layer tone and effects</h2><button value="cancel" aria-label="Close">✕</button></div><label>Layer <select id="effectLayer"></select></label><div id="effectControls"></div></form></dialog>
+  <dialog id="projectsDialog"><form method="dialog" class="dialog-card"><div class="dialog-head"><h2>Project manager</h2><button value="cancel" aria-label="Close">✕</button></div><label>Project name <input id="projectName" value="Untitled"></label><div class="project-actions"><button id="saveProjectBtn" type="button">Save</button><button id="newProjectBtn" type="button">New</button></div><div id="projectList"></div></form></dialog>
+  <div id="toast" class="toast" role="status"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/tone@15.1.22/build/Tone.js"></script>
   <script type="module" src="js/app.js"></script>
 </body>
 </html>
