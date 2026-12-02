@@ -1,227 +1,127 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>PocketDAW Studio</title>
-  <link rel="stylesheet" href="styles.css" />
-  <!-- Tone.js & Lucide Icons -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Web Music Studio</title>
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/components.css">
+  <!-- Tone.js & Lucide Icons via CDN -->
+  <script src="https://unpkg.com/tone@14.7.77/build/Tone.js"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
 </head>
 <body>
   <!-- TOP TOOLBAR -->
-  <header class="top-toolbar">
+  <header id="top-toolbar" class="toolbar">
     <div class="toolbar-group">
-      <button id="btn-play" class="icon-btn primary" title="Play/Stop (Space)">
-        <i data-lucide="play"></i>
-      </button>
-      <button id="btn-loop" class="icon-btn" title="Toggle Loop / A-B Isolation (L)">
-        <i data-lucide="repeat"></i>
-      </button>
-      <button id="btn-effects" class="btn-pill" title="Tone & Effects">
-        <i data-lucide="sliders"></i><span>Effects</span>
-      </button>
-    </div>
-
-    <div class="toolbar-group view-switcher" id="view-switcher">
-      <button class="view-tab active" data-view="timeline">Timeline</button>
-      <button class="view-tab" data-view="sheet">Sheet</button>
-      <!-- Future views can be registered dynamically via JS -->
+      <button id="btn-play" class="icon-btn primary" title="Play/Stop (Space)"><i data-lucide="play"></i></button>
+      <button id="btn-loop" class="icon-btn" title="Toggle Loop (L)"><i data-lucide="repeat"></i></button>
+      <button id="btn-effects" class="btn-labeled" title="Layer Tone & Effects"><i data-lucide="sliders"></i><span>Effects</span></button>
     </div>
 
     <div class="toolbar-group">
-      <label class="compact-input" title="Number of Bars">
+      <label class="input-pill" title="Number of Bars">
         <span>Bars</span>
-        <input type="number" id="input-bars" min="1" max="64" value="8" />
+        <input type="number" id="input-bars" min="1" max="64" value="8">
       </label>
-      <label class="compact-input" title="Tempo (BPM)">
+      <label class="input-pill" title="Tempo (BPM)">
         <span>BPM</span>
-        <input type="number" id="input-bpm" min="40" max="240" value="120" />
+        <input type="number" id="input-bpm" min="40" max="240" value="120">
       </label>
     </div>
 
+    <div class="toolbar-group view-switcher">
+      <button class="view-tab active" data-view="timeline">Timeline</button>
+      <button class="view-tab" data-view="sheet">Music Sheet</button>
+    </div>
+
     <div class="toolbar-group">
-      <button id="btn-json" class="icon-btn" title="Import / Export JSON">
-        <i data-lucide="file-json"></i>
-      </button>
-      <button id="btn-wav" class="icon-btn" title="Export WAV Audio">
-        <i data-lucide="download"></i>
-      </button>
-      <button id="btn-projects" class="icon-btn" title="Project Manager">
-        <i data-lucide="folder"></i>
-      </button>
-      <button id="btn-clear" class="icon-btn danger" title="Clear All">
-        <i data-lucide="trash-2"></i>
-      </button>
-      <button id="btn-toggle-inspector" class="icon-btn" title="Toggle Inspector">
-        <i data-lucide="panel-right"></i>
-      </button>
+      <button id="btn-json" class="icon-btn" title="Import / Export JSON"><i data-lucide="file-json"></i></button>
+      <button id="btn-wav" class="icon-btn" title="Export WAV Audio"><i data-lucide="download"></i></button>
+      <button id="btn-projects" class="icon-btn" title="Project Manager"><i data-lucide="folder"></i></button>
+      <button id="btn-clear" class="icon-btn danger" title="Clear All Notes"><i data-lucide="trash-2"></i></button>
     </div>
   </header>
 
   <!-- MAIN WORKSPACE -->
-  <main class="workspace">
-    <!-- VIEW 1: TIMELINE VIEW -->
+  <main id="workspace">
+    <!-- TIMELINE VIEW -->
     <section id="view-timeline" class="view-container active">
-      <div class="timeline-wrapper">
-        <canvas id="timeline-canvas"></canvas>
+      <div class="timeline-grid-wrapper">
+        <div class="corner-spacer">Notes</div>
+        <canvas id="ruler-canvas"></canvas>
+        <canvas id="piano-canvas"></canvas>
+        <div id="grid-scroll-container">
+          <canvas id="grid-canvas"></canvas>
+        </div>
       </div>
 
-      <!-- FLOATING BOTTOM TOOLBAR (Icon Only + Shortcuts) -->
-      <div class="floating-toolbar" role="toolbar" aria-label="Timeline Tools">
-        <button class="tool-btn active" data-tool="draw" title="Draw Note (D)">
-          <i data-lucide="pencil"></i>
-        </button>
-        <button class="tool-btn" data-tool="move" title="Move Note (M)">
-          <i data-lucide="move"></i>
-        </button>
-        <button class="tool-btn" data-tool="erase" title="Erase Note (E)">
-          <i data-lucide="eraser"></i>
-        </button>
-        <button class="tool-btn" data-tool="select" title="Select Area (S)">
-          <i data-lucide="box-select"></i>
-        </button>
-        <button class="tool-btn" data-tool="pan" title="Pan View (H)">
-          <i data-lucide="hand"></i>
-        </button>
+      <!-- FLOATING BOTTOM TOOLBAR -->
+      <div id="floating-toolbar" class="floating-bar">
+        <button class="tool-btn active" data-tool="draw" title="Draw Note (D)"><i data-lucide="pencil"></i></button>
+        <button class="tool-btn" data-tool="move" title="Move Note (M)"><i data-lucide="move"></i></button>
+        <button class="tool-btn" data-tool="erase" title="Erase Note (E)"><i data-lucide="eraser"></i></button>
+        <button class="tool-btn" data-tool="select" title="Select Box (S)"><i data-lucide="box-select"></i></button>
+        <button class="tool-btn" data-tool="pan" title="Pan View (H)"><i data-lucide="hand"></i></button>
         <div class="divider"></div>
-        <button class="tool-btn" id="btn-zoom-out" title="Zoom Out Horizontal (-)">
-          <i data-lucide="zoom-out"></i>
-        </button>
-        <button class="tool-btn" id="btn-zoom-in" title="Zoom In Horizontal (+)">
-          <i data-lucide="zoom-in"></i>
-        </button>
+        <button id="btn-zoom-in" class="tool-btn" title="Zoom Horizontal In (+)"><i data-lucide="zoom-in"></i></button>
+        <button id="btn-zoom-out" class="tool-btn" title="Zoom Horizontal Out (-)"><i data-lucide="zoom-out"></i></button>
         <div class="divider"></div>
-        <button class="tool-btn" id="btn-copy" title="Copy Selected (Ctrl+C)">
-          <i data-lucide="copy"></i>
-        </button>
-        <button class="tool-btn" id="btn-paste" title="Paste (Ctrl+V)">
-          <i data-lucide="clipboard-paste"></i>
-        </button>
+        <button id="btn-copy" class="tool-btn" title="Copy Selected (Ctrl+C)"><i data-lucide="copy"></i></button>
+        <button id="btn-paste" class="tool-btn" title="Paste Notes (Ctrl+V)"><i data-lucide="clipboard-paste"></i></button>
       </div>
+
+      <!-- COLLAPSIBLE RIGHT INSPECTOR SIDEBAR -->
+      <aside id="inspector-sidebar" class="sidebar">
+        <button id="btn-toggle-inspector" class="sidebar-toggle" title="Toggle Inspector">
+          <i data-lucide="chevron-right"></i>
+        </button>
+        <div class="sidebar-content">
+          <h3>Layers</h3>
+          <div id="layers-list" class="list-box"></div>
+          <button id="btn-add-layer" class="btn-small">+ Add Layer</button>
+
+          <hr>
+          <h3>Sections (By Bar)</h3>
+          <div id="sections-list" class="list-box"></div>
+          <button id="btn-add-section" class="btn-small">+ Add Section</button>
+
+          <hr>
+          <h3>Loop Isolation (A - B)</h3>
+          <div class="row-inputs">
+            <label>A (Bar) <input type="number" id="input-loop-a" min="1" value="1"></label>
+            <label>B (Bar) <input type="number" id="input-loop-b" min="1" value="4"></label>
+          </div>
+          <label class="checkbox-row"><input type="checkbox" id="chk-isolate-ab"> Isolate A-B Range</label>
+
+          <hr>
+          <h3>Note Properties</h3>
+          <div id="note-inspector-fields">
+            <p class="muted-text">Select a note to edit properties.</p>
+          </div>
+        </div>
+      </aside>
     </section>
 
-    <!-- VIEW 2: MUSIC SHEET VIEW -->
+    <!-- MUSIC SHEET VIEW -->
     <section id="view-sheet" class="view-container">
-      <div class="sheet-scroll-area" id="sheet-container"></div>
+      <div class="sheet-scroll-area">
+        <canvas id="sheet-canvas"></canvas>
+      </div>
     </section>
-
-    <!-- COLLAPSIBLE RIGHT INSPECTOR SIDEBAR -->
-    <aside id="inspector-sidebar" class="inspector">
-      <div class="inspector-header">
-        <h3>Inspector</h3>
-        <button id="btn-close-inspector" class="icon-btn"><i data-lucide="x"></i></button>
-      </div>
-
-      <div class="inspector-scroll">
-        <!-- Note Properties -->
-        <div class="panel-block">
-          <h4>Selected Note</h4>
-          <div id="note-props-empty" class="muted">Tap a note to inspect</div>
-          <div id="note-props-form" class="hidden">
-            <label>Pitch <input type="text" id="prop-pitch" readonly /></label>
-            <label>Start (Beat) <input type="number" id="prop-start" step="0.25" min="0" /></label>
-            <label>Duration <input type="number" id="prop-duration" step="0.25" min="0.25" /></label>
-            <label>Velocity <input type="range" id="prop-velocity" min="0.1" max="1" step="0.05" /></label>
-            <label>Layer <select id="prop-layer"></select></label>
-          </div>
-        </div>
-
-        <!-- Loop Point A to B Isolation -->
-        <div class="panel-block">
-          <h4>A-B Loop Isolation</h4>
-          <div class="row-2">
-            <label>Point A (Bar) <input type="number" id="loop-a" min="1" value="1" /></label>
-            <label>Point B (Bar) <input type="number" id="loop-b" min="1" value="4" /></label>
-          </div>
-          <label class="checkbox-row">
-            <input type="checkbox" id="loop-ab-enabled" /> Isolate A to B Range
-          </label>
-        </div>
-
-        <!-- Note Layers -->
-        <div class="panel-block">
-          <div class="panel-title-row">
-            <h4>Note Layers</h4>
-            <button id="btn-add-layer" class="btn-mini">+ Layer</button>
-          </div>
-          <div id="layers-list" class="stack-list"></div>
-        </div>
-
-        <!-- Note Sections (Grouped by Bar) -->
-        <div class="panel-block">
-          <div class="panel-title-row">
-            <h4>Bar Sections</h4>
-            <button id="btn-add-section" class="btn-mini">+ Section</button>
-          </div>
-          <div id="sections-list" class="stack-list"></div>
-        </div>
-      </div>
-    </aside>
   </main>
 
-  <!-- MODAL: TONES & EFFECTS -->
-  <div id="modal-effects" class="modal hidden">
+  <!-- MODAL OVERLAY -->
+  <div id="modal-overlay" class="modal-backdrop hidden">
     <div class="modal-card">
       <div class="modal-header">
-        <h3>Layer Tone & Effects</h3>
-        <button class="icon-btn close-modal"><i data-lucide="x"></i></button>
+        <h2 id="modal-title">Modal</h2>
+        <button id="btn-close-modal" class="icon-btn"><i data-lucide="x"></i></button>
       </div>
-      <div class="modal-body">
-        <label>Target Layer
-          <select id="fx-layer-select"></select>
-        </label>
-        <label>Preset / Effect Mode
-          <select id="fx-preset-select">
-            <option value="none">1. No Effect (Grand Piano)</option>
-            <option value="reverb">2. Reverb</option>
-            <option value="delay">3. Delay</option>
-            <option value="acoustic">4. Acoustic</option>
-            <option value="saxophone">5. Saxophone</option>
-          </select>
-        </label>
-        <div id="fx-controls-container" class="fx-controls"></div>
-      </div>
+      <div id="modal-body" class="modal-body"></div>
     </div>
   </div>
 
-  <!-- MODAL: JSON IMPORT / EXPORT -->
-  <div id="modal-json" class="modal hidden">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3>Import / Export JSON</h3>
-        <button class="icon-btn close-modal"><i data-lucide="x"></i></button>
-      </div>
-      <div class="modal-body">
-        <textarea id="json-textarea" rows="8" placeholder="Paste project JSON here..."></textarea>
-        <div class="row-2">
-          <button id="btn-export-json" class="btn-pill">Download JSON</button>
-          <button id="btn-import-json" class="btn-pill primary">Load JSON</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: PROJECT MANAGER -->
-  <div id="modal-projects" class="modal hidden">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3>Project Manager</h3>
-        <button class="icon-btn close-modal"><i data-lucide="x"></i></button>
-      </div>
-      <div class="modal-body">
-        <div class="row-2">
-          <input type="text" id="project-name-input" placeholder="Project Name..." />
-          <button id="btn-save-project" class="btn-pill primary">Save</button>
-        </div>
-        <div id="saved-projects-list" class="stack-list"></div>
-      </div>
-    </div>
-  </div>
-
-  <script src="audio.js"></script>
-  <script src="sheet.js"></script>
-  <script src="app.js"></script>
+  <script type="module" src="js/app.js"></script>
 </body>
 </html>
