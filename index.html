@@ -1,90 +1,205 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Web Studio DAW - JSON Import & Export</title>
-  <link rel="stylesheet" href="styles.css">
-  <!-- Tone.js & VexFlow -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Music Builder Studio</title>
+  <link rel="stylesheet" href="styles.css" />
+  <!-- Tone.js & Lucide Icons -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/vexflow@4.2.2/build/cjs/vexflow.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
 </head>
 <body>
-
-  <header class="top-bar">
-    <div class="transport">
-      <button id="play-btn" class="control-btn">▶ Play</button>
-      <button id="stop-btn" class="control-btn">■ Stop</button>
-      <!-- Loop Button -->
-      <button id="loop-btn" class="control-btn" title="Toggle Loop">
-        <svg class="icon" viewBox="0 0 24 24" width="16" height="16">
-          <path fill="currentColor" d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.21 9.74C4.46 10.97 4 12.43 4 14c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/>
-        </svg>
-        <span>Loop</span>
-      </button>
-      <audio id="timeline-audio" src="your-music-file.mp3"></audio>
-      <label>BPM: <input type="number" id="bpm-input" value="120" min="40" max="240"></label>
-      <label>Time Sig:
-        <select id="time-sig-select">
-          <option value="3">3/4 Time</option>
-          <option value="4" selected>4/4 Time</option>
-          <option value="6">6/8 Time</option>
-        </select>
-      </label>
-      <label>Bars: <input type="number" id="bars-input" value="4" min="1" max="999" style="width: 60px;"></label>
-      <label>Zoom:
-        <select id="zoom-select">
-          <option value="20">Zoom Out (20px)</option>
-          <option value="35" selected>Normal (35px)</option>
-          <option value="50">Zoom In (50px)</option>
-          <option value="70">Max Zoom (70px)</option>
-        </select>
-      </label>
-      <button id="export-json-btn">Export JSON</button>
-      <button id="import-json-btn">Import JSON</button>
-      <input type="file" id="import-file-input" accept=".json" style="display: none;">
-      <button id="clear-btn">Clear All</button>
+  <!-- TOP TOOLBAR -->
+  <header class="top-toolbar">
+    <div class="toolbar-group">
+      <button id="btn-play" class="icon-btn primary" title="Play / Stop"><i data-lucide="play"></i></button>
+      <button id="btn-loop" class="icon-btn" title="Toggle A-B Loop"><i data-lucide="repeat"></i></button>
     </div>
 
-    <nav class="view-tabs">
-      <button class="tab-btn active" data-view="timeline-view">Timeline View</button>
-      <button class="tab-btn" data-view="sheet-view">Music Sheet View</button>
-      <button class="tab-btn" data-view="instrument-view">Instrument View</button>
-    </nav>
+    <div class="toolbar-group inputs">
+      <label class="input-chip" title="Tempo (BPM)">
+        <span>BPM</span>
+        <input type="number" id="input-bpm" value="120" min="40" max="240" />
+      </label>
+      <label class="input-chip" title="Total Bars">
+        <span>BARS</span>
+        <input type="number" id="input-bars" value="8" min="1" max="64" />
+      </label>
+    </div>
+
+    <div class="toolbar-group">
+      <button id="btn-effects" class="icon-btn" title="Audio Effects"><i data-lucide="sliders"></i></button>
+      <button id="btn-projects" class="icon-btn" title="Project Manager"><i data-lucide="folder"></i></button>
+      <button id="btn-json" class="icon-btn" title="Import / Export JSON"><i data-lucide="file-code"></i></button>
+      <button id="btn-wav" class="icon-btn" title="Export WAV"><i data-lucide="download"></i></button>
+      <button id="btn-clear" class="icon-btn danger" title="Clear All"><i data-lucide="trash-2"></i></button>
+    </div>
+
+    <!-- VIEW SWITCHER (Extensible for future views) -->
+    <div class="toolbar-group view-switcher">
+      <button class="view-tab active" data-view="timeline">Timeline</button>
+      <button class="view-tab" data-view="sheet">Sheet</button>
+    </div>
   </header>
 
-  <main>
-    <!-- VIEW 1: TIMELINE -->
-    <section id="timeline-view" class="view active">
-      <div class="timeline-wrapper">
-        <div id="playhead" class="playhead"></div>
-        
-        <div class="timeline-left-column">
-          <div class="ruler-corner"></div>
-          <div id="pitch-labels" class="pitch-labels"></div>
+  <!-- MAIN WORKSPACE -->
+  <main class="workspace">
+    <!-- TIMELINE VIEW -->
+    <section id="view-timeline" class="view-container active">
+      <div class="piano-roll-wrapper" id="piano-roll-wrapper">
+        <!-- Top-Left Corner Spacer -->
+        <div class="corner-spacer"></div>
+
+        <!-- Frozen Top Beat/Bar Ruler + A/B Loop Handles -->
+        <div class="ruler-container" id="ruler-container">
+          <canvas id="ruler-canvas"></canvas>
+          <div id="loop-region" class="loop-region hidden">
+            <div id="handle-a" class="loop-handle" title="Loop Point A">A</div>
+            <div id="handle-b" class="loop-handle" title="Loop Point B">B</div>
+          </div>
+          <div id="playhead-head" class="playhead-head"></div>
         </div>
 
-        <div class="timeline-scroll-area">
-          <div id="timeline-ruler" class="timeline-ruler"></div>
-          <div id="timeline-grid" class="timeline-grid"></div>
+        <!-- Frozen Left Piano Keys -->
+        <div class="keys-container" id="keys-container">
+          <canvas id="keys-canvas"></canvas>
+        </div>
+
+        <!-- Scrollable Note Grid -->
+        <div class="grid-container" id="grid-container">
+          <canvas id="grid-canvas"></canvas>
+          <div id="playhead-line" class="playhead-line"></div>
+          <div id="selection-box" class="selection-box hidden"></div>
         </div>
       </div>
-    </section>
 
-    <!-- VIEW 2: MUSIC SHEET -->
-    <section id="sheet-view" class="view">
-      <div class="sheet-container">
-        <div id="sheet-output"></div>
+      <!-- FLOATING BOTTOM CENTER TOOLBAR (Icon Only) -->
+      <div class="floating-dock">
+        <button class="tool-btn active" data-tool="draw" title="Draw Note"><i data-lucide="pencil"></i></button>
+        <button class="tool-btn" data-tool="select" title="Select / Box Select"><i data-lucide="mouse-pointer-2"></i></button>
+        <button class="tool-btn" data-tool="move" title="Move Notes"><i data-lucide="move"></i></button>
+        <button class="tool-btn" data-tool="erase" title="Erase Note"><i data-lucide="eraser"></i></button>
+        <button class="tool-btn" data-tool="pan" title="Pan Canvas"><i data-lucide="hand"></i></button>
+        <div class="dock-divider"></div>
+        <button class="action-btn" id="btn-copy" title="Copy Selected"><i data-lucide="copy"></i></button>
+        <button class="action-btn" id="btn-paste" title="Paste"><i data-lucide="clipboard-paste"></i></button>
+        <div class="dock-divider"></div>
+        <button class="action-btn" id="btn-zoom-out" title="Zoom Out Horizontal"><i data-lucide="zoom-out"></i></button>
+        <button class="action-btn" id="btn-zoom-in" title="Zoom In Horizontal"><i data-lucide="zoom-in"></i></button>
       </div>
+
+      <!-- COLLAPSIBLE RIGHT INSPECTOR SIDEBAR -->
+      <aside id="inspector-sidebar" class="inspector collapsed">
+        <button id="btn-toggle-inspector" class="inspector-toggle" title="Toggle Inspector">
+          <i data-lucide="chevron-left"></i>
+        </button>
+        <div class="inspector-content">
+          <h3>Note Inspector</h3>
+          <div id="inspector-empty">Tap or select a note to inspect its properties.</div>
+          <form id="inspector-form" class="hidden">
+            <label>Pitch
+              <select id="insp-pitch"></select>
+            </label>
+            <label>Start Step (16th)
+              <input type="number" id="insp-start" min="0" step="1" />
+            </label>
+            <label>Duration (16ths)
+              <input type="number" id="insp-duration" min="1" max="64" step="1" />
+            </label>
+            <label>Velocity (0.1 - 1.0)
+              <input type="range" id="insp-velocity" min="0.1" max="1" step="0.05" />
+            </label>
+            <button type="button" id="insp-delete" class="btn-danger-full">Delete Selected</button>
+          </form>
+        </div>
+      </aside>
     </section>
 
-    <!-- VIEW 3: INSTRUMENT -->
-    <section id="instrument-view" class="view">
-      <div class="piano-container">
-        <div id="piano-keyboard" class="piano-keyboard"></div>
+    <!-- MUSIC SHEET VIEW (Placeholder for future expansion) -->
+    <section id="view-sheet" class="view-container">
+      <div class="placeholder-view">
+        <i data-lucide="music" size="48"></i>
+        <h2>Music Sheet View</h2>
+        <p>Notation rendering module ready for future integration.</p>
       </div>
     </section>
   </main>
+
+  <!-- MODAL: EFFECTS CONFIGURATION -->
+  <dialog id="modal-effects" class="studio-modal">
+    <div class="modal-header">
+      <h3>Audio Effects Rack</h3>
+      <button class="close-modal"><i data-lucide="x"></i></button>
+    </div>
+    <div class="modal-body">
+      <label class="select-row">Active Effect
+        <select id="effect-selector">
+          <option value="none">1. No Effect (Dry Grand Piano)</option>
+          <option value="reverb">2. Concert Hall Reverb</option>
+          <option value="delay">3. Stereo Ping-Pong Delay</option>
+        </select>
+      </label>
+
+      <!-- Reverb Config -->
+      <div id="config-reverb" class="fx-config hidden">
+        <label>Decay Time (sec): <span id="val-rev-decay">2.5</span>
+          <input type="range" id="fx-rev-decay" min="0.5" max="8" step="0.1" value="2.5" />
+        </label>
+        <label>Wet Mix: <span id="val-rev-wet">0.35</span>
+          <input type="range" id="fx-rev-wet" min="0" max="1" step="0.05" value="0.35" />
+        </label>
+      </div>
+
+      <!-- Delay Config -->
+      <div id="config-delay" class="fx-config hidden">
+        <label>Delay Time:
+          <select id="fx-del-time">
+            <option value="8n">1/8 Note</option>
+            <option value="8n.">Dotted 1/8</option>
+            <option value="4n">1/4 Note</option>
+            <option value="16n">1/16 Note</option>
+          </select>
+        </label>
+        <label>Feedback: <span id="val-del-fb">0.3</span>
+          <input type="range" id="fx-del-fb" min="0" max="0.85" step="0.05" value="0.3" />
+        </label>
+        <label>Wet Mix: <span id="val-del-wet">0.3</span>
+          <input type="range" id="fx-del-wet" min="0" max="1" step="0.05" value="0.3" />
+        </label>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- MODAL: PROJECT MANAGER -->
+  <dialog id="modal-projects" class="studio-modal">
+    <div class="modal-header">
+      <h3>Project Manager</h3>
+      <button class="close-modal"><i data-lucide="x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="save-row">
+        <input type="text" id="project-name-input" placeholder="Song title..." />
+        <button id="btn-save-project" class="primary">Save</button>
+      </div>
+      <ul id="project-list" class="project-list"></ul>
+    </div>
+  </dialog>
+
+  <!-- MODAL: JSON IMPORT / EXPORT -->
+  <dialog id="modal-json" class="studio-modal">
+    <div class="modal-header">
+      <h3>Import / Export JSON</h3>
+      <button class="close-modal"><i data-lucide="x"></i></button>
+    </div>
+    <div class="modal-body">
+      <textarea id="json-textarea" rows="8" placeholder="Paste project JSON here..."></textarea>
+      <div class="modal-actions">
+        <button id="btn-download-json">Download .JSON</button>
+        <button id="btn-load-json" class="primary">Load JSON</button>
+      </div>
+    </div>
+  </dialog>
 
   <script src="app.js"></script>
 </body>

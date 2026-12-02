@@ -1,526 +1,874 @@
-// --- 1. STATE & MUSIC DATA ---
-const OCTAVES = [6, 5, 4, 3, 2];
-const NOTE_NAMES = ['B', 'A#', 'A', 'G#', 'G', 'F#', 'F', 'E', 'D#', 'D', 'C#', 'C'];
+// Initialize Icons
+lucide.createIcons();
 
-let numBars = 4;
-let beatsPerBar = 4;
-let stepsPerBeat = 4;
-let stepsPerBar = beatsPerBar * stepsPerBeat;
-let TOTAL_STEPS = numBars * stepsPerBar;
-let stepWidth = 35;
-
-let composition = [
-  { pitch: 'C4', step: 0, duration: 4 },
-  { pitch: 'E4', step: 4, duration: 4 },
-  { pitch: 'G4', step: 8, duration: 4 },
-  { pitch: 'C5', step: 12, duration: 4 }
-];
-
-let currentStartStep = 0;
-let isDragging = false;
-let dragPitch = null;
-let dragStartStep = null;
-let dragCurrentStep = null;
-let animationFrameId = null;
-
-// --- 2. ADVANCED ACOUSTIC PIANO SYNTHESIS ENGINE ---
-const pianoReverb = new Tone.Reverb({ decay: 2.2, wet: 0.25 }).toDestination();
-const pianoFilter = new Tone.Filter({ frequency: 3500, type: "lowpass" }).connect(pianoReverb);
-
-const pianoSynth = new Tone.PolySynth(Tone.Synth, {
-  oscillator: { type: "triangle8" },
-  envelope: { attack: 0.005, decay: 1.8, sustain: 0.1, release: 1.2 },
-  volume: -6
-}).connect(pianoFilter);
-
-function playNote(pitch, durationSteps = 4) {
-  Tone.start();
-  const durationMap = { 1: '16n', 2: '8n', 4: '4n', 8: '2n', 16: '1n' };
-  const dur = durationMap[durationSteps] || '4n';
-  pianoSynth.triggerAttackRelease(pitch, dur, undefined, 0.85);
-  highlightKey(pitch, durationSteps * 120);
+/* =========================================
+   1. APPLICATION STATE & PITCH DEFINITIONS
+   ========================================= */
+const PITCHES = [];
+const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+for (let oct = 6; oct >= 2; oct--) {
+  for (let i = 11; i >= 0; i--) {
+    PITCHES.push(`${NOTE_NAMES[i]}${oct}`);
+  }
 }
 
-// --- 3. VIEW 1: TIMELINE & ALIGNED HEADERS ---
-function initTimeline() {
-  const labelsContainer = document.getElementById('pitch-labels');
-  const gridContainer = document.getElementById('timeline-grid');
-  const rulerContainer = document.getElementById('timeline-ruler');
-  
-  labelsContainer.innerHTML = '';
-  gridContainer.innerHTML = '';
-  rulerContainer.innerHTML = '';
-
-  stepsPerBar = beatsPerBar * stepsPerBeat;
-  TOTAL_STEPS = numBars * stepsPerBar;
-
-  const columnTemplate = `repeat(${TOTAL_STEPS}, ${stepWidth}px)`;
-  const totalRows = OCTAVES.length * NOTE_NAMES.length;
-  const rowTemplate = `repeat(${totalRows}, 22px)`;
-
-  // Apply synchronized grid layouts
-  gridContainer.style.gridTemplateColumns = columnTemplate;
-  gridContainer.style.gridTemplateRows = rowTemplate;
-  rulerContainer.style.gridTemplateColumns = columnTemplate;
-  labelsContainer.style.gridTemplateRows = rowTemplate;
-
-  // Sync inputs with state
-  document.getElementById('bars-input').value = numBars;
-  document.getElementById('time-sig-select').value = beatsPerBar;
-
-  // Ruler markers & Bar labels
-  for (let step = 0; step < TOTAL_STEPS; step++) {
-    const marker = document.createElement('div');
-    marker.className = 'ruler-marker';
-    if (step % stepsPerBar === 0) {
-      marker.textContent = `Bar ${(step / stepsPerBar) + 1}`;
-      marker.style.fontWeight = 'bold';
-      marker.style.color = '#60a5fa';
-    }
-    marker.addEventListener('click', () => setPlayheadPosition(step));
-    rulerContainer.appendChild(marker);
+const state = {
+  bpm: 120,
+  bars: 8,
+  stepsPerBar: 16, // 16th note resolution
+  stepWidth: 28,   // Horizontal zoom (px per 16th note)
+  rowHeight: 26,   // Touch-friendly row height
+  tool: 'draw',    // draw | select | move | erase | pan
+  notes: [],       // { id, pitch, start, duration, velocity }
+  selectedIds: new Set(),
+  clipboard: [],
+  activeRow: -1,   // For row highlighting
+  isPlaying: false,
+  loopEnabled: false,
+  loopA: 0,        // Step index
+  loopB: 16,       // Step index (1 bar default)
+  playheadStep: 0,
+  effectType: 'none',
+  fxParams: {
+    reverb: { decay: 2.5, wet: 0.35 },
+    delay: { time: '8n', feedback: 0.3, wet: 0.3 }
   }
+};
 
-  // Grid rows & cells
-  OCTAVES.forEach(oct => {
-    NOTE_NAMES.forEach(name => {
-      const pitch = `${name}${oct}`;
-      const isSharp = name.includes('#');
+/* =========================================
+   2. TONE.JS GRAND PIANO & EFFECTS ENGINE
+   ========================================= */
+let pianoSynth, pianoFilter, reverbNode, delayNode, masterLimiter;
 
-      const label = document.createElement('div');
-      label.className = `pitch-label ${isSharp ? 'black-key' : ''}`;
-      label.textContent = pitch;
-      
-      label.addEventListener('mouseenter', () => setRowHover(pitch, true));
-      label.addEventListener('mouseleave', () => setRowHover(pitch, false));
+function initAudioEngine() {
+  if (pianoSynth) return;
 
-      labelsContainer.appendChild(label);
+  masterLimiter = new Tone.Limiter(-1).toDestination();
+  pianoFilter = new Tone.Filter({ frequency: 2600, type: 'lowpass', rolloff: -12 });
 
-      for (let step = 0; step < TOTAL_STEPS; step++) {
-        const cell = document.createElement('div');
-        cell.className = 'grid-cell';
-        
-        if (step > 0 && step % stepsPerBeat === 0) {
-          cell.classList.add('beat-boundary');
-        }
-        if (step % stepsPerBar === 0) {
-          cell.classList.add('bar-boundary');
-        }
-
-        cell.dataset.pitch = pitch;
-        cell.dataset.step = step;
-
-        cell.addEventListener('mouseenter', () => setRowHover(pitch, true));
-        cell.addEventListener('mouseleave', () => setRowHover(pitch, false));
-
-        cell.addEventListener('mousedown', (e) => startDrag(pitch, step, e));
-        cell.addEventListener('mouseover', () => updateDrag(pitch, step));
-
-        gridContainer.appendChild(cell);
-      }
-    });
-  });
-
-  if (!window.hasGlobalMouseUp) {
-    document.addEventListener('mouseup', endDrag);
-    window.hasGlobalMouseUp = true;
-  }
-
-  renderTimelineNotes();
-  updatePlayheadVisual(currentStartStep);
-}
-
-function setRowHover(pitch, active) {
-  const labels = document.querySelectorAll('.pitch-label');
-  labels.forEach(lbl => {
-    if (lbl.textContent === pitch) {
-      lbl.classList.toggle('row-hover', active);
+  // Lightweight Grand Piano Acoustic Emulation
+  pianoSynth = new Tone.PolySynth(Tone.Synth, {
+    maxPolyphony: 16,
+    oscillator: {
+      type: 'fmsine',
+      modulationType: 'triangle',
+      modulationIndex: 1.4,
+      harmonicity: 2
+    },
+    envelope: {
+      attack: 0.008,
+      decay: 1.4,
+      sustain: 0.15,
+      release: 1.2
     }
   });
 
-  const cells = document.querySelectorAll(`.grid-cell[data-pitch="${pitch}"]`);
-  cells.forEach(cell => {
-    cell.classList.toggle('row-hover', active);
+  reverbNode = new Tone.Reverb({
+    decay: state.fxParams.reverb.decay,
+    wet: state.fxParams.reverb.wet
   });
+
+  delayNode = new Tone.PingPongDelay({
+    delayTime: state.fxParams.delay.time,
+    feedback: state.fxParams.delay.feedback,
+    wet: state.fxParams.delay.wet
+  });
+
+  routeEffects();
 }
 
-function startDrag(pitch, step, event) {
-  event.preventDefault();
-  isDragging = true;
-  dragPitch = pitch;
-  dragStartStep = step;
-  dragCurrentStep = step;
+function routeEffects() {
+  if (!pianoSynth) return;
+  pianoSynth.disconnect();
+  pianoFilter.disconnect();
+  reverbNode.disconnect();
+  delayNode.disconnect();
 
-  const existingIdx = composition.findIndex(n => n.pitch === pitch && step >= n.step && step < n.step + n.duration);
-  if (existingIdx > -1) {
-    composition.splice(existingIdx, 1);
-    isDragging = false;
-    renderTimelineNotes();
+  pianoSynth.connect(pianoFilter);
+
+  if (state.effectType === 'reverb') {
+    pianoFilter.connect(reverbNode);
+    reverbNode.connect(masterLimiter);
+  } else if (state.effectType === 'delay') {
+    pianoFilter.connect(delayNode);
+    delayNode.connect(masterLimiter);
   } else {
-    playNote(pitch, 1);
+    pianoFilter.connect(masterLimiter);
   }
 }
 
-function updateDrag(pitch, step) {
-  if (!isDragging || pitch !== dragPitch) return;
-  if (step >= dragStartStep) {
-    dragCurrentStep = step;
-    renderTimelineNotesDuringDrag();
+function previewPitch(pitch) {
+  initAudioEngine();
+  if (Tone.context.state !== 'running') Tone.start();
+  pianoSynth.triggerAttackRelease(pitch, '16n', undefined, 0.7);
+}
+
+/* =========================================
+   3. CANVAS SETUP & RENDERING
+   ========================================= */
+const gridContainer = document.getElementById('grid-container');
+const rulerContainer = document.getElementById('ruler-container');
+const keysContainer = document.getElementById('keys-container');
+
+const gridCanvas = document.getElementById('grid-canvas');
+const rulerCanvas = document.getElementById('ruler-canvas');
+const keysCanvas = document.getElementById('keys-canvas');
+
+const gridCtx = gridCanvas.getContext('2d');
+const rulerCtx = rulerCanvas.getContext('2d');
+const keysCtx = keysCanvas.getContext('2d');
+
+function resizeCanvases() {
+  const totalSteps = state.bars * state.stepsPerBar;
+  const totalWidth = totalSteps * state.stepWidth;
+  const totalHeight = PITCHES.length * state.rowHeight;
+
+  gridCanvas.width = totalWidth;
+  gridCanvas.height = totalHeight;
+
+  rulerCanvas.width = totalWidth;
+  rulerCanvas.height = 36;
+
+  keysCanvas.width = 64;
+  keysCanvas.height = totalHeight;
+
+  document.getElementById('playhead-line').style.height = `${totalHeight}px`;
+
+  renderAll();
+}
+
+function renderAll() {
+  renderKeys();
+  renderRuler();
+  renderGrid();
+  updatePlayheadDOM();
+  updateLoopRegionDOM();
+}
+
+function renderKeys() {
+  const w = keysCanvas.width;
+  const h = keysCanvas.height;
+  keysCtx.clearRect(0, 0, w, h);
+
+  PITCHES.forEach((pitch, idx) => {
+    const y = idx * state.rowHeight;
+    const isBlack = pitch.includes('#');
+    const isHighlighted = idx === state.activeRow;
+
+    keysCtx.fillStyle = isHighlighted ? '#3b82f6' : (isBlack ? '#1e222a' : '#e2e8f0');
+    keysCtx.fillRect(0, y, w, state.rowHeight);
+
+    keysCtx.strokeStyle = '#323846';
+    keysCtx.strokeRect(0, y, w, state.rowHeight);
+
+    keysCtx.fillStyle = isHighlighted ? '#fff' : (isBlack ? '#94a3b8' : '#1e293b');
+    keysCtx.font = '600 11px sans-serif';
+    keysCtx.fillText(pitch, 8, y + state.rowHeight / 2 + 4);
+  });
+}
+
+function renderRuler() {
+  const w = rulerCanvas.width;
+  const h = rulerCanvas.height;
+  const totalSteps = state.bars * state.stepsPerBar;
+
+  rulerCtx.fillStyle = '#1b1f26';
+  rulerCtx.fillRect(0, 0, w, h);
+
+  for (let s = 0; s < totalSteps; s++) {
+    const x = s * state.stepWidth;
+    const isBar = s % 16 === 0;
+    const isBeat = s % 4 === 0;
+
+    if (isBar || isBeat) {
+      rulerCtx.strokeStyle = isBar ? '#64748b' : '#334155';
+      rulerCtx.beginPath();
+      rulerCtx.moveTo(x, isBar ? 4 : 18);
+      rulerCtx.lineTo(x, h);
+      rulerCtx.stroke();
+
+      if (isBar) {
+        rulerCtx.fillStyle = '#f1f5f9';
+        rulerCtx.font = '700 11px sans-serif';
+        rulerCtx.fillText(`Bar ${s / 16 + 1}`, x + 4, 15);
+      } else if (state.stepWidth >= 22) {
+        rulerCtx.fillStyle = '#94a3b8';
+        rulerCtx.font = '10px sans-serif';
+        rulerCtx.fillText(`${(s % 16) / 4 + 1}`, x + 3, 28);
+      }
+    }
   }
 }
 
-function endDrag() {
-  if (!isDragging) return;
-  isDragging = false;
+function renderGrid() {
+  const w = gridCanvas.width;
+  const h = gridCanvas.height;
+  const totalSteps = state.bars * state.stepsPerBar;
 
-  const duration = (dragCurrentStep - dragStartStep) + 1;
-  composition.push({
-    pitch: dragPitch,
-    step: dragStartStep,
-    duration: Math.max(1, duration)
+  gridCtx.clearRect(0, 0, w, h);
+
+  // 1. Row Backgrounds & Row Highlighting
+  PITCHES.forEach((pitch, idx) => {
+    const y = idx * state.rowHeight;
+    const isBlack = pitch.includes('#');
+    if (idx === state.activeRow) {
+      gridCtx.fillStyle = 'rgba(59, 130, 246, 0.18)';
+    } else {
+      gridCtx.fillStyle = isBlack ? '#15181e' : '#191d24';
+    }
+    gridCtx.fillRect(0, y, w, state.rowHeight);
+
+    gridCtx.strokeStyle = '#242933';
+    gridCtx.beginPath();
+    gridCtx.moveTo(0, y);
+    gridCtx.lineTo(w, y);
+    gridCtx.stroke();
   });
 
-  playNote(dragPitch, duration);
-  renderTimelineNotes();
-}
-
-function renderTimelineNotesDuringDrag() {
-  renderTimelineNotes();
-  if (isDragging) {
-    const cell = document.querySelector(`.grid-cell[data-pitch="${dragPitch}"][data-step="${dragStartStep}"]`);
-    if (cell) {
-      const duration = (dragCurrentStep - dragStartStep) + 1;
-      const block = document.createElement('div');
-      block.className = 'note-block';
-      block.style.width = `calc(${duration * 100}% + ${duration - 1}px)`;
-      cell.appendChild(block);
-    }
+  // 2. Vertical Beat/Bar Lines
+  for (let s = 0; s <= totalSteps; s++) {
+    const x = s * state.stepWidth;
+    gridCtx.strokeStyle = s % 16 === 0 ? '#475569' : (s % 4 === 0 ? '#2e3543' : '#202530');
+    gridCtx.beginPath();
+    gridCtx.moveTo(x, 0);
+    gridCtx.lineTo(x, h);
+    gridCtx.stroke();
   }
-}
 
-function renderTimelineNotes() {
-  document.querySelectorAll('.note-block').forEach(el => el.remove());
+  // 3. Draw Notes
+  state.notes.forEach(note => {
+    const rowIdx = PITCHES.indexOf(note.pitch);
+    if (rowIdx === -1) return;
 
-  composition.forEach(note => {
-    const cell = document.querySelector(`.grid-cell[data-pitch="${note.pitch}"][data-step="${note.step}"]`);
-    if (cell) {
-      const block = document.createElement('div');
-      block.className = 'note-block';
-      block.style.width = `calc(${note.duration * 100}% + ${note.duration - 1}px)`;
-      cell.appendChild(block);
+    const x = note.start * state.stepWidth + 1;
+    const y = rowIdx * state.rowHeight + 2;
+    const nw = note.duration * state.stepWidth - 2;
+    const nh = state.rowHeight - 4;
+    const isSelected = state.selectedIds.has(note.id);
+
+    gridCtx.fillStyle = isSelected ? '#60a5fa' : '#3b82f6';
+    gridCtx.beginPath();
+    gridCtx.roundRect(x, y, Math.max(nw, 6), nh, 4);
+    gridCtx.fill();
+
+    if (isSelected) {
+      gridCtx.strokeStyle = '#ffffff';
+      gridCtx.lineWidth = 2;
+      gridCtx.stroke();
+      gridCtx.lineWidth = 1;
+    }
+
+    if (nw > 26) {
+      gridCtx.fillStyle = '#fff';
+      gridCtx.font = '600 10px sans-serif';
+      gridCtx.fillText(note.pitch, x + 5, y + nh / 2 + 3);
     }
   });
 }
 
-function setPlayheadPosition(step) {
-  currentStartStep = step;
-  updatePlayheadVisual(step);
+/* =========================================
+   4. SCROLL SYNC & PLAYHEAD / A-B LOOP
+   ========================================= */
+gridContainer.addEventListener('scroll', () => {
+  rulerContainer.scrollLeft = gridContainer.scrollLeft;
+  keysContainer.scrollTop = gridContainer.scrollTop;
+});
+
+function updatePlayheadDOM() {
+  const px = state.playheadStep * state.stepWidth;
+  document.getElementById('playhead-head').style.transform = `translateX(${px - gridContainer.scrollLeft}px)`;
+  document.getElementById('playhead-line').style.transform = `translateX(${px}px)`;
 }
 
-function updatePlayheadVisual(step) {
-  const playhead = document.getElementById('playhead');
-  playhead.style.display = 'block';
-  playhead.style.left = `${60 + (step * stepWidth)}px`;
+function updateLoopRegionDOM() {
+  const loopEl = document.getElementById('loop-region');
+  if (!state.loopEnabled) {
+    loopEl.classList.add('hidden');
+    return;
+  }
+  loopEl.classList.remove('hidden');
+  const startPx = Math.min(state.loopA, state.loopB) * state.stepWidth - gridContainer.scrollLeft;
+  const widthPx = Math.abs(state.loopB - state.loopA) * state.stepWidth;
+  loopEl.style.left = `${startPx}px`;
+  loopEl.style.width = `${Math.max(widthPx, state.stepWidth)}px`;
 }
 
-// --- JSON Import / Export Logic ---
-document.getElementById('export-json-btn').addEventListener('click', () => {
-  const projectData = {
-    bpm: parseInt(document.getElementById('bpm-input').value, 10) || 120,
-    numBars: numBars,
-    beatsPerBar: beatsPerBar,
-    composition: composition
-  };
-
-  const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(projectData, null, 2));
-  const downloadAnchor = document.createElement('a');
-  downloadAnchor.setAttribute("href", dataStr);
-  downloadAnchor.setAttribute("download", "piano_composition.json");
-  document.body.appendChild(downloadAnchor);
-  downloadAnchor.click();
-  downloadAnchor.remove();
+// Tap Ruler to Place Start Position
+rulerCanvas.addEventListener('pointerdown', (e) => {
+  const rect = rulerCanvas.getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  state.playheadStep = Math.max(0, Math.floor(x / state.stepWidth));
+  updatePlayheadDOM();
 });
 
-document.getElementById('import-json-btn').addEventListener('click', () => {
-  document.getElementById('import-file-input').click();
-});
+// Drag Point A & Point B Handles
+function setupLoopHandle(handleId, pointKey) {
+  const handle = document.getElementById(handleId);
+  handle.addEventListener('pointerdown', (e) => {
+    e.stopPropagation();
+    handle.setPointerCapture(e.pointerId);
 
-document.getElementById('import-file-input').addEventListener('change', (event) => {
-  const fileReader = new FileReader();
-  if (event.target.files[0]) {
-    fileReader.readAsText(event.target.files[0], "UTF-8");
-  }
-  fileReader.onload = (e) => {
-    try {
-      const importedData = JSON.parse(e.target.result);
-      if (importedData.composition && importedData.numBars) {
-        numBars = importedData.numBars;
-        beatsPerBar = importedData.beatsPerBar || 4;
-        composition = importedData.composition;
-        if (importedData.bpm) {
-          document.getElementById('bpm-input').value = importedData.bpm;
-        }
-        currentStartStep = 0;
-        initTimeline();
-        alert("Project imported successfully!");
-      } else {
-        alert("Invalid project file format.");
-      }
-    } catch (err) {
-      alert("Error parsing JSON file.");
-    }
-    // Reset file input value so re-importing the same file works
-    event.target.value = '';
-  };
-});
+    const onMove = (ev) => {
+      const rect = rulerContainer.getBoundingClientRect();
+      const x = ev.clientX - rect.left + gridContainer.scrollLeft;
+      const step = Math.max(0, Math.min(state.bars * 16, Math.round(x / state.stepWidth)));
+      state[pointKey] = step;
+      updateLoopRegionDOM();
+    };
 
-// --- Event Listeners for Controls ---
-document.getElementById('zoom-select').addEventListener('change', (e) => {
-  stepWidth = parseInt(e.target.value, 10);
-  initTimeline();
-});
+    const onUp = () => {
+      handle.removeEventListener('pointermove', onMove);
+      handle.removeEventListener('pointerup', onUp);
+    };
 
-document.getElementById('time-sig-select').addEventListener('change', (e) => {
-  beatsPerBar = parseInt(e.target.value, 10);
-  initTimeline();
-});
+    handle.addEventListener('pointermove', onMove);
+    handle.addEventListener('pointerup', onUp);
+  });
+}
+setupLoopHandle('handle-a', 'loopA');
+setupLoopHandle('handle-b', 'loopB');
 
-document.getElementById('bars-input').addEventListener('input', (e) => {
-  const val = parseInt(e.target.value, 10);
-  if (val && val > 0) {
-    numBars = val;
-    if (currentStartStep >= numBars * stepsPerBar) {
-      currentStartStep = 0;
-    }
-    initTimeline();
-  }
-});
+/* =========================================
+   5. TOUCH & POINTER INTERACTIONS ON GRID
+   ========================================= */
+let pointerState = null;
 
-document.getElementById('clear-btn').addEventListener('click', () => {
-  composition = [];
-  renderTimelineNotes();
-});
-
-// --- 4. VIEW 2: MUSIC SHEET GENERATOR (VEXFLOW) ---
-function renderSheetMusic() {
-  const output = document.getElementById('sheet-output');
-  output.innerHTML = '';
-
-  const { Renderer, Stave, StaveNote, Voice, Formatter, Accidental } = Vex.Flow;
-  
-  const barsPerRow = 4;
-  const numRows = Math.ceil(numBars / barsPerRow);
-  const rendererWidth = 750;
-  const rowHeight = 130;
-  const rendererHeight = Math.max(200, numRows * rowHeight + 40);
-
-  const renderer = new Renderer(output, Renderer.Backends.SVG);
-  renderer.resize(rendererWidth, rendererHeight);
-  const context = renderer.getContext();
-
-  const durationMap = { 16: 'w', 8: 'h', 4: 'q', 2: '8', 1: '16' };
-
-  // Loop through each row (system)
-  for (let r = 0; r < numRows; r++) {
-    const startBar = r * barsPerRow;
-    const endBar = Math.min(numBars, startBar + barsPerRow);
-    const barCountInRow = endBar - startBar;
-
-    const startX = 10;
-    const availableWidth = rendererWidth - 20;
-    const barWidth = availableWidth / barCountInRow;
-
-    let currentX = startX;
-    const yCoord = 20 + (r * rowHeight);
-
-    // Loop through each bar in the current row
-    for (let b = startBar; b < endBar; b++) {
-      const isFirstBarOverall = (b === 0);
-      const isFirstBarOfRow = (b === startBar);
-
-      const stave = new Stave(currentX, yCoord, barWidth);
-
-      // Add clef and time signature on the first bar, and treble clef on the start of new rows
-      if (isFirstBarOverall) {
-        stave.addClef('treble').addTimeSignature(`${beatsPerBar}/4`);
-      } else if (isFirstBarOfRow) {
-        stave.addClef('treble');
-      }
-
-      stave.setContext(context).draw();
-
-      // Filter notes belonging to this specific bar
-      const barStartStep = b * stepsPerBar;
-      const barEndStep = (b + 1) * stepsPerBar;
-
-      const barNotes = composition
-        .filter(n => n.step >= barStartStep && n.step < barEndStep)
-        .sort((a, b) => a.step - b.step);
-
-      if (barNotes.length > 0) {
-        const vexNotes = barNotes.map(n => {
-          const keyName = n.pitch.slice(0, -1).toLowerCase();
-          const octave = n.pitch.slice(-1);
-          const vfDuration = durationMap[n.duration] || 'q';
-
-          const staveNote = new StaveNote({
-            keys: [`${keyName}/${octave}`],
-            duration: vfDuration
-          });
-
-          if (keyName.includes('#')) {
-            staveNote.addModifier(new Accidental('#'));
-          }
-          return staveNote;
-        });
-
-        const voice = new Voice({ num_beats: beatsPerBar, beat_value: 4 }).setStrict(false);
-        voice.addTickables(vexNotes);
-
-        new Formatter().joinVoices([voice]).format([voice], barWidth - 40);
-        voice.draw(context, stave);
-      }
-
-      currentX += barWidth;
-    }
-  }
+function getGridCoords(e) {
+  const rect = gridCanvas.getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  const y = e.clientY - rect.top;
+  const step = Math.max(0, Math.min(state.bars * 16 - 1, Math.floor(x / state.stepWidth)));
+  const row = Math.max(0, Math.min(PITCHES.length - 1, Math.floor(y / state.rowHeight)));
+  return { x, y, step, row };
 }
 
+function findNoteAt(step, row) {
+  const pitch = PITCHES[row];
+  return state.notes.find(n => n.pitch === pitch && step >= n.start && step < n.start + n.duration);
+}
 
-// --- 5. VIEW 3: INSTRUMENT VIEW (PIANO) ---
-function initPiano() {
-  const keyboard = document.getElementById('piano-keyboard');
-  const ascendingOctaves = [...OCTAVES].reverse();
-  const ascendingNotes = [...NOTE_NAMES].reverse();
+gridCanvas.addEventListener('pointerdown', (e) => {
+  gridCanvas.setPointerCapture(e.pointerId);
+  const { x, y, step, row } = getGridCoords(e);
+  state.activeRow = row;
 
-  ascendingOctaves.forEach(oct => {
-    ascendingNotes.forEach(name => {
-      const pitch = `${name}${oct}`;
-      const isSharp = name.includes('#');
-      const key = document.createElement('div');
+  if (state.tool === 'pan') {
+    pointerState = {
+      type: 'pan',
+      startX: e.clientX,
+      startY: e.clientY,
+      scrollLeft: gridContainer.scrollLeft,
+      scrollTop: gridContainer.scrollTop
+    };
+  } else if (state.tool === 'draw') {
+    const existing = findNoteAt(step, row);
+    if (existing) {
+      state.selectedIds = new Set([existing.id]);
+      syncInspector();
+    } else {
+      const newNote = {
+        id: crypto.randomUUID(),
+        pitch: PITCHES[row],
+        start: step,
+        duration: 2,
+        velocity: 0.8
+      };
+      state.notes.push(newNote);
+      state.selectedIds = new Set([newNote.id]);
+      previewPitch(newNote.pitch);
+      pointerState = { type: 'draw-stretch', note: newNote, originStep: step };
+      syncInspector();
+    }
+  } else if (state.tool === 'erase') {
+    const hit = findNoteAt(step, row);
+    if (hit) {
+      state.notes = state.notes.filter(n => n.id !== hit.id);
+      state.selectedIds.delete(hit.id);
+      syncInspector();
+    }
+    pointerState = { type: 'erase' };
+  } else if (state.tool === 'select') {
+    const hit = findNoteAt(step, row);
+    if (hit) {
+      if (!state.selectedIds.has(hit.id)) state.selectedIds = new Set([hit.id]);
+      syncInspector();
+    } else {
+      state.selectedIds.clear();
+      syncInspector();
+      const box = document.getElementById('selection-box');
+      box.style.left = `${x}px`;
+      box.style.top = `${y}px`;
+      box.style.width = '0px';
+      box.style.height = '0px';
+      box.classList.remove('hidden');
+      pointerState = { type: 'box-select', startX: x, startY: y };
+    }
+  } else if (state.tool === 'move') {
+    const hit = findNoteAt(step, row);
+    if (hit) {
+      if (!state.selectedIds.has(hit.id)) state.selectedIds = new Set([hit.id]);
+      const snapshots = state.notes
+        .filter(n => state.selectedIds.has(n.id))
+        .map(n => ({ id: n.id, start: n.start, row: PITCHES.indexOf(n.pitch) }));
+      pointerState = { type: 'move', originStep: step, originRow: row, snapshots };
+      syncInspector();
+    }
+  }
 
-      key.className = isSharp ? 'key-black' : 'key-white';
-      key.dataset.pitch = pitch;
-      if (!isSharp) key.textContent = pitch;
+  renderAll();
+});
 
-      key.addEventListener('mousedown', () => playNote(pitch, 4));
-      keyboard.appendChild(key);
+gridCanvas.addEventListener('pointermove', (e) => {
+  const { x, y, step, row } = getGridCoords(e);
+  if (state.activeRow !== row) {
+    state.activeRow = row;
+    renderKeys();
+    renderGrid();
+  }
+
+  if (!pointerState) return;
+
+  if (pointerState.type === 'pan') {
+    gridContainer.scrollLeft = pointerState.scrollLeft - (e.clientX - pointerState.startX);
+    gridContainer.scrollTop = pointerState.scrollTop - (e.clientY - pointerState.startY);
+    updateLoopRegionDOM();
+  } else if (pointerState.type === 'draw-stretch') {
+    pointerState.note.duration = Math.max(1, step - pointerState.originStep + 1);
+    syncInspector();
+    renderGrid();
+  } else if (pointerState.type === 'erase') {
+    const hit = findNoteAt(step, row);
+    if (hit) {
+      state.notes = state.notes.filter(n => n.id !== hit.id);
+      renderGrid();
+    }
+  } else if (pointerState.type === 'box-select') {
+    const left = Math.min(pointerState.startX, x);
+    const top = Math.min(pointerState.startY, y);
+    const width = Math.abs(x - pointerState.startX);
+    const height = Math.abs(y - pointerState.startY);
+
+    const box = document.getElementById('selection-box');
+    box.style.left = `${left}px`;
+    box.style.top = `${top}px`;
+    box.style.width = `${width}px`;
+    box.style.height = `${height}px`;
+
+    state.selectedIds.clear();
+    state.notes.forEach(n => {
+      const nx = n.start * state.stepWidth;
+      const nw = n.duration * state.stepWidth;
+      const ny = PITCHES.indexOf(n.pitch) * state.rowHeight;
+      const nh = state.rowHeight;
+      if (nx < left + width && nx + nw > left && ny < top + height && ny + nh > top) {
+        state.selectedIds.add(n.id);
+      }
     });
-  });
-}
-
-function highlightKey(pitch, durationMs) {
-  const key = document.querySelector(`[data-pitch="${pitch}"]`);
-  if (!key) return;
-  key.classList.add('playing');
-  setTimeout(() => key.classList.remove('playing'), durationMs);
-}
-
-// Add this with your other state variables at the top of the file:
-let isLooping = false;
-
-// --- 6. NAVIGATION & PLAYBACK CONTROLS ---
-document.querySelectorAll('.tab-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.tab-btn, .view').forEach(el => el.classList.remove('active'));
-    btn.classList.add('active');
-    const targetView = btn.dataset.view;
-    document.getElementById(targetView).classList.add('active');
-
-    if (targetView === 'sheet-view') {
-      renderSheetMusic();
-    }
-  });
+    syncInspector();
+    renderGrid();
+  } else if (pointerState.type === 'move') {
+    const dStep = step - pointerState.originStep;
+    const dRow = row - pointerState.originRow;
+    pointerState.snapshots.forEach(snap => {
+      const note = state.notes.find(n => n.id === snap.id);
+      if (note) {
+        note.start = Math.max(0, Math.min(state.bars * 16 - note.duration, snap.start + dStep));
+        const newRow = Math.max(0, Math.min(PITCHES.length - 1, snap.row + dRow));
+        note.pitch = PITCHES[newRow];
+      }
+    });
+    syncInspector();
+    renderGrid();
+  }
 });
 
-// Helper function to schedule notes and run playback from any starting step
-async function startPlayback(startStep) {
-  await Tone.start();
-  Tone.Transport.stop();
-  Tone.Transport.cancel();
-  if (animationFrameId) cancelAnimationFrame(animationFrameId);
+gridCanvas.addEventListener('pointerup', () => {
+  if (pointerState?.type === 'box-select') {
+    document.getElementById('selection-box').classList.add('hidden');
+  }
+  pointerState = null;
+});
 
-  const bpm = parseInt(document.getElementById('bpm-input').value, 10) || 120;
-  Tone.Transport.bpm.value = bpm;
+/* =========================================
+   6. PLAYBACK LOOP & A-B ISOLATION
+   ========================================= */
+let playbackTimer = null;
 
-  const playhead = document.getElementById('playhead');
-  playhead.style.display = 'block';
+function togglePlayback() {
+  initAudioEngine();
+  if (Tone.context.state !== 'running') Tone.start();
 
-  const secondsPerBeat = 60 / bpm;
-  const secondsPerStep = secondsPerBeat / 4;
+  state.isPlaying = !state.isPlaying;
+  const playBtn = document.getElementById('btn-play');
+  playBtn.innerHTML = state.isPlaying ? '<i data-lucide="square"></i>' : '<i data-lucide="play"></i>';
+  lucide.createIcons();
 
-  // Schedule all notes from startStep to the end of the timeline
-  composition.forEach(note => {
-    if (note.step >= startStep) {
-      const relativeStep = note.step - startStep;
-      const time = `0:0:${relativeStep}`;
-      const durationMap = { 1: '16n', 2: '8n', 4: '4n', 8: '2n', 16: '1n' };
-      const dur = durationMap[note.duration] || '4n';
+  if (state.isPlaying) {
+    const loopStart = Math.min(state.loopA, state.loopB);
+    const loopEnd = Math.max(state.loopA, state.loopB);
 
-      Tone.Transport.schedule((t) => {
-        pianoSynth.triggerAttackRelease(note.pitch, dur, t, 0.85);
-        Tone.Draw.schedule(() => {
-          highlightKey(note.pitch, note.duration * 120);
-        }, t);
-      }, time);
+    if (state.loopEnabled && (state.playheadStep < loopStart || state.playheadStep >= loopEnd)) {
+      state.playheadStep = loopStart;
+    }
+
+    const stepMs = (60 / state.bpm / 4) * 1000;
+    triggerStepNotes(state.playheadStep);
+
+    playbackTimer = setInterval(() => {
+      state.playheadStep++;
+      const maxStep = state.loopEnabled ? loopEnd : state.bars * 16;
+      const resetStep = state.loopEnabled ? loopStart : 0;
+
+      if (state.playheadStep >= maxStep) {
+        state.playheadStep = resetStep;
+      }
+      updatePlayheadDOM();
+      triggerStepNotes(state.playheadStep);
+    }, stepMs);
+  } else {
+    clearInterval(playbackTimer);
+    pianoSynth.releaseAll();
+  }
+}
+
+function triggerStepNotes(step) {
+  const stepSec = 60 / state.bpm / 4;
+  state.notes.forEach(n => {
+    if (n.start === step) {
+      pianoSynth.triggerAttackRelease(n.pitch, n.duration * stepSec, undefined, n.velocity);
     }
   });
+}
 
-  const startOffsetSeconds = startStep * secondsPerStep;
-  const startTimePerf = performance.now();
+/* =========================================
+   7. COLLAPSIBLE INSPECTOR & COPY/PASTE
+   ========================================= */
+const inspPitch = document.getElementById('insp-pitch');
+PITCHES.forEach(p => {
+  const opt = document.createElement('option');
+  opt.value = p;
+  opt.textContent = p;
+  inspPitch.appendChild(opt);
+});
 
-  function updateSmoothPlayhead() {
-    if (Tone.Transport.state !== 'started') return;
+function syncInspector() {
+  const emptyEl = document.getElementById('inspector-empty');
+  const formEl = document.getElementById('inspector-form');
 
-    const elapsedRealTime = (performance.now() - startTimePerf) / 1000;
-    const currentElapsedSteps = (startOffsetSeconds + elapsedRealTime) / secondsPerStep;
-
-    // Check if the playhead has reached the end of the last bar
-    if (currentElapsedSteps >= TOTAL_STEPS) {
-      if (isLooping) {
-        // Restart playback from Step 0 (1st Bar)
-        startPlayback(0);
-      } else {
-        // Stop playback and reset playhead to the user's chosen start position
-        Tone.Transport.stop();
-        Tone.Transport.cancel();
-        updatePlayheadVisual(currentStartStep);
-      }
-      return;
-    }
-
-    const pixelPosition = 60 + (currentElapsedSteps * stepWidth);
-    playhead.style.left = `${pixelPosition}px`;
-
-    animationFrameId = requestAnimationFrame(updateSmoothPlayhead);
+  if (state.selectedIds.size === 0) {
+    emptyEl.classList.remove('hidden');
+    formEl.classList.add('hidden');
+    return;
   }
 
-  Tone.Transport.start();
-  animationFrameId = requestAnimationFrame(updateSmoothPlayhead);
+  emptyEl.classList.add('hidden');
+  formEl.classList.remove('hidden');
+
+  const firstId = Array.from(state.selectedIds)[0];
+  const note = state.notes.find(n => n.id === firstId);
+  if (!note) return;
+
+  inspPitch.value = note.pitch;
+  document.getElementById('insp-start').value = note.start;
+  document.getElementById('insp-duration').value = note.duration;
+  document.getElementById('insp-velocity').value = note.velocity;
 }
 
-// Play Button
-document.getElementById('play-btn').addEventListener('click', () => {
-  startPlayback(currentStartStep);
+['insp-pitch', 'insp-start', 'insp-duration', 'insp-velocity'].forEach(id => {
+  document.getElementById(id).addEventListener('input', () => {
+    state.selectedIds.forEach(nid => {
+      const n = state.notes.find(item => item.id === nid);
+      if (!n) return;
+      if (id === 'insp-pitch') n.pitch = inspPitch.value;
+      if (id === 'insp-start') n.start = Math.max(0, parseInt(document.getElementById(id).value) || 0);
+      if (id === 'insp-duration') n.duration = Math.max(1, parseInt(document.getElementById(id).value) || 1);
+      if (id === 'insp-velocity') n.velocity = parseFloat(document.getElementById(id).value);
+    });
+    renderGrid();
+  });
 });
 
-// Stop Button
-document.getElementById('stop-btn').addEventListener('click', () => {
-  Tone.Transport.stop();
-  Tone.Transport.cancel();
-  if (animationFrameId) cancelAnimationFrame(animationFrameId);
-  updatePlayheadVisual(currentStartStep);
+document.getElementById('insp-delete').addEventListener('click', () => {
+  state.notes = state.notes.filter(n => !state.selectedIds.has(n.id));
+  state.selectedIds.clear();
+  syncInspector();
+  renderGrid();
 });
 
-// Loop Button Toggle
-const loopBtn = document.getElementById('loop-btn');
-if (loopBtn) {
-  loopBtn.addEventListener('click', () => {
-    isLooping = !isLooping;
-    loopBtn.classList.toggle('active', isLooping);
+document.getElementById('btn-toggle-inspector').addEventListener('click', () => {
+  document.getElementById('inspector-sidebar').classList.toggle('collapsed');
+});
+
+document.getElementById('btn-copy').addEventListener('click', () => {
+  const selected = state.notes.filter(n => state.selectedIds.has(n.id));
+  if (!selected.length) return;
+  const minStart = Math.min(...selected.map(n => n.start));
+  state.clipboard = selected.map(n => ({ ...n, offset: n.start - minStart }));
+});
+
+document.getElementById('btn-paste').addEventListener('click', () => {
+  if (!state.clipboard.length) return;
+  state.selectedIds.clear();
+  state.clipboard.forEach(item => {
+    const pasted = {
+      id: crypto.randomUUID(),
+      pitch: item.pitch,
+      start: Math.min(state.bars * 16 - item.duration, state.playheadStep + item.offset),
+      duration: item.duration,
+      velocity: item.velocity
+    };
+    state.notes.push(pasted);
+    state.selectedIds.add(pasted.id);
+  });
+  syncInspector();
+  renderGrid();
+});
+
+/* =========================================
+   8. TOOLBAR CONTROLS, MODALS & WAV EXPORT
+   ========================================= */
+document.getElementById('btn-play').addEventListener('click', togglePlayback);
+
+document.getElementById('btn-loop').addEventListener('click', (e) => {
+  state.loopEnabled = !state.loopEnabled;
+  e.currentTarget.classList.toggle('active-loop', state.loopEnabled);
+  updateLoopRegionDOM();
+});
+
+document.getElementById('input-bpm').addEventListener('change', (e) => {
+  state.bpm = Math.max(40, Math.min(240, parseInt(e.target.value) || 120));
+});
+
+document.getElementById('input-bars').addEventListener('change', (e) => {
+  state.bars = Math.max(1, Math.min(64, parseInt(e.target.value) || 8));
+  resizeCanvases();
+});
+
+document.getElementById('btn-clear').addEventListener('click', () => {
+  if (confirm('Clear all notes in the current project?')) {
+    state.notes = [];
+    state.selectedIds.clear();
+    syncInspector();
+    renderGrid();
+  }
+});
+
+// Floating Dock Tools & Zoom
+document.querySelectorAll('.tool-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.tool = btn.dataset.tool;
+  });
+});
+
+document.getElementById('btn-zoom-in').addEventListener('click', () => {
+  state.stepWidth = Math.min(64, state.stepWidth + 6);
+  resizeCanvases();
+});
+
+document.getElementById('btn-zoom-out').addEventListener('click', () => {
+  state.stepWidth = Math.max(12, state.stepWidth - 6);
+  resizeCanvases();
+});
+
+// View Switcher
+document.querySelectorAll('.view-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.view-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.view-container').forEach(v => v.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById(`view-${tab.dataset.view}`).classList.add('active');
+  });
+});
+
+// Modal Helpers
+document.querySelectorAll('.close-modal').forEach(btn => {
+  btn.addEventListener('click', () => btn.closest('dialog').close());
+});
+
+// Effects Modal
+document.getElementById('btn-effects').addEventListener('click', () => {
+  initAudioEngine();
+  document.getElementById('modal-effects').showModal();
+});
+
+document.getElementById('effect-selector').addEventListener('change', (e) => {
+  state.effectType = e.target.value;
+  document.getElementById('config-reverb').classList.toggle('hidden', state.effectType !== 'reverb');
+  document.getElementById('config-delay').classList.toggle('hidden', state.effectType !== 'delay');
+  routeEffects();
+});
+
+document.getElementById('fx-rev-decay').addEventListener('input', (e) => {
+  const val = parseFloat(e.target.value);
+  state.fxParams.reverb.decay = val;
+  document.getElementById('val-rev-decay').textContent = val;
+  if (reverbNode) reverbNode.decay = val;
+});
+
+document.getElementById('fx-rev-wet').addEventListener('input', (e) => {
+  const val = parseFloat(e.target.value);
+  state.fxParams.reverb.wet = val;
+  document.getElementById('val-rev-wet').textContent = val;
+  if (reverbNode) reverbNode.wet.value = val;
+});
+
+document.getElementById('fx-del-time').addEventListener('change', (e) => {
+  state.fxParams.delay.time = e.target.value;
+  if (delayNode) delayNode.delayTime.value = e.target.value;
+});
+
+document.getElementById('fx-del-fb').addEventListener('input', (e) => {
+  const val = parseFloat(e.target.value);
+  state.fxParams.delay.feedback = val;
+  document.getElementById('val-del-fb').textContent = val;
+  if (delayNode) delayNode.feedback.value = val;
+});
+
+document.getElementById('fx-del-wet').addEventListener('input', (e) => {
+  const val = parseFloat(e.target.value);
+  state.fxParams.delay.wet = val;
+  document.getElementById('val-del-wet').textContent = val;
+  if (delayNode) delayNode.wet.value = val;
+});
+
+// JSON Modal
+document.getElementById('btn-json').addEventListener('click', () => {
+  document.getElementById('json-textarea').value = JSON.stringify({
+    bpm: state.bpm,
+    bars: state.bars,
+    effectType: state.effectType,
+    fxParams: state.fxParams,
+    notes: state.notes
+  }, null, 2);
+  document.getElementById('modal-json').showModal();
+});
+
+document.getElementById('btn-load-json').addEventListener('click', () => {
+  try {
+    const data = JSON.parse(document.getElementById('json-textarea').value);
+    state.bpm = data.bpm || 120;
+    state.bars = data.bars || 8;
+    state.notes = data.notes || [];
+    document.getElementById('input-bpm').value = state.bpm;
+    document.getElementById('input-bars').value = state.bars;
+    resizeCanvases();
+    document.getElementById('modal-json').close();
+  } catch {
+    alert('Invalid JSON format.');
+  }
+});
+
+document.getElementById('btn-download-json').addEventListener('click', () => {
+  const blob = new Blob([document.getElementById('json-textarea').value], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'music-project.json';
+  a.click();
+});
+
+// Project Manager (LocalStorage)
+function renderProjectList() {
+  const projects = JSON.parse(localStorage.getItem('mbs_projects') || '{}');
+  const list = document.getElementById('project-list');
+  list.innerHTML = '';
+  Object.keys(projects).forEach(name => {
+    const li = document.createElement('li');
+    li.innerHTML = `<span>${name}</span><div><button class="load-proj">Load</button> <button class="del-proj">X</button></div>`;
+    li.querySelector('.load-proj').onclick = () => {
+      const p = projects[name];
+      state.bpm = p.bpm;
+      state.bars = p.bars;
+      state.notes = p.notes;
+      document.getElementById('input-bpm').value = state.bpm;
+      document.getElementById('input-bars').value = state.bars;
+      resizeCanvases();
+      document.getElementById('modal-projects').close();
+    };
+    li.querySelector('.del-proj').onclick = () => {
+      delete projects[name];
+      localStorage.setItem('mbs_projects', JSON.stringify(projects));
+      renderProjectList();
+    };
+    list.appendChild(li);
   });
 }
 
-// Initialize
-initTimeline();
-initPiano();
+document.getElementById('btn-projects').addEventListener('click', () => {
+  renderProjectList();
+  document.getElementById('modal-projects').showModal();
+});
+
+document.getElementById('btn-save-project').addEventListener('click', () => {
+  const name = document.getElementById('project-name-input').value.trim();
+  if (!name) return;
+  const projects = JSON.parse(localStorage.getItem('mbs_projects') || '{}');
+  projects[name] = { bpm: state.bpm, bars: state.bars, notes: state.notes };
+  localStorage.setItem('mbs_projects', JSON.stringify(projects));
+  renderProjectList();
+});
+
+// Offline WAV Audio Export
+document.getElementById('btn-wav').addEventListener('click', async () => {
+  const stepSec = 60 / state.bpm / 4;
+  const totalDuration = state.bars * 16 * stepSec + 1.5;
+
+  const buffer = await Tone.Offline(({ transport }) => {
+    const filter = new Tone.Filter({ frequency: 2600, type: 'lowpass' }).toDestination();
+    const synth = new Tone.PolySynth(Tone.Synth, {
+      oscillator: { type: 'fmsine', modulationType: 'triangle', modulationIndex: 1.4, harmonicity: 2 },
+      envelope: { attack: 0.008, decay: 1.4, sustain: 0.15, release: 1.2 }
+    }).connect(filter);
+
+    state.notes.forEach(n => {
+      synth.triggerAttackRelease(n.pitch, n.duration * stepSec, n.start * stepSec, n.velocity);
+    });
+    transport.start();
+  }, totalDuration);
+
+  const wavBlob = audioBufferToWav(buffer.get());
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(wavBlob);
+  a.download = 'piano-composition.wav';
+  a.click();
+});
+
+function audioBufferToWav(buffer) {
+  const numChannels = buffer.numberOfChannels;
+  const sampleRate = buffer.sampleRate;
+  const length = buffer.length * numChannels * 2 + 44;
+  const arrayBuffer = new ArrayBuffer(length);
+  const view = new DataView(arrayBuffer);
+
+  const writeString = (offset, str) => {
+    for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+  };
+
+  writeString(0, 'RIFF');
+  view.setUint32(4, length - 8, true);
+  writeString(8, 'WAVE');
+  writeString(12, 'fmt ');
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, numChannels, true);
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, sampleRate * numChannels * 2, true);
+  view.setUint16(32, numChannels * 2, true);
+  view.setUint16(34, 16, true);
+  writeString(36, 'data');
+  view.setUint32(40, length - 44, true);
+
+  let offset = 44;
+  for (let i = 0; i < buffer.length; i++) {
+    for (let ch = 0; ch < numChannels; ch++) {
+      const sample = Math.max(-1, Math.min(1, buffer.getChannelData(ch)[i]));
+      view.setInt16(offset, sample < 0 ? sample * 0x8000 : sample * 0x7FFF, true);
+      offset += 2;
+    }
+  }
+  return new Blob([arrayBuffer], { type: 'audio/wav' });
+}
+
+// Initial Boot
+resizeCanvases();
