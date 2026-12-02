@@ -3,203 +3,344 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Music Builder Studio</title>
+  <title>PulseStudio — Web DAW & Sheet Music</title>
   <link rel="stylesheet" href="styles.css" />
-  <!-- Tone.js & Lucide Icons -->
+  <!-- Tone.js Lightweight Audio Engine -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
-  <script src="https://unpkg.com/lucide@latest"></script>
 </head>
 <body>
-  <!-- TOP TOOLBAR -->
-  <header class="top-toolbar">
-    <div class="toolbar-group">
-      <button id="btn-play" class="icon-btn primary" title="Play / Stop"><i data-lucide="play"></i></button>
-      <button id="btn-loop" class="icon-btn" title="Toggle A-B Loop"><i data-lucide="repeat"></i></button>
-    </div>
-
-    <div class="toolbar-group inputs">
-      <label class="input-chip" title="Tempo (BPM)">
-        <span>BPM</span>
-        <input type="number" id="input-bpm" value="120" min="40" max="240" />
-      </label>
-      <label class="input-chip" title="Total Bars">
-        <span>BARS</span>
-        <input type="number" id="input-bars" value="8" min="1" max="64" />
-      </label>
-    </div>
-
-    <div class="toolbar-group">
-      <button id="btn-effects" class="icon-btn" title="Audio Effects"><i data-lucide="sliders"></i></button>
-      <button id="btn-projects" class="icon-btn" title="Project Manager"><i data-lucide="folder"></i></button>
-      <button id="btn-json" class="icon-btn" title="Import / Export JSON"><i data-lucide="file-code"></i></button>
-      <button id="btn-wav" class="icon-btn" title="Export WAV"><i data-lucide="download"></i></button>
-      <button id="btn-clear" class="icon-btn danger" title="Clear All"><i data-lucide="trash-2"></i></button>
-    </div>
-
-    <!-- VIEW SWITCHER (Extensible for future views) -->
-    <div class="toolbar-group view-switcher">
-      <button class="view-tab active" data-view="timeline">Timeline</button>
-      <button class="view-tab" data-view="sheet">Sheet</button>
-    </div>
-  </header>
-
-  <!-- MAIN WORKSPACE -->
-  <main class="workspace">
-    <!-- TIMELINE VIEW -->
-    <section id="view-timeline" class="view-container active">
-      <div class="piano-roll-wrapper" id="piano-roll-wrapper">
-        <!-- Top-Left Corner Spacer -->
-        <div class="corner-spacer"></div>
-
-        <!-- Frozen Top Beat/Bar Ruler + A/B Loop Handles -->
-        <div class="ruler-container" id="ruler-container">
-          <canvas id="ruler-canvas"></canvas>
-          <div id="loop-region" class="loop-region hidden">
-            <div id="handle-a" class="loop-handle" title="Loop Point A">A</div>
-            <div id="handle-b" class="loop-handle" title="Loop Point B">B</div>
-          </div>
-          <div id="playhead-head" class="playhead-head"></div>
-        </div>
-
-        <!-- Frozen Left Piano Keys -->
-        <div class="keys-container" id="keys-container">
-          <canvas id="keys-canvas"></canvas>
-        </div>
-
-        <!-- Scrollable Note Grid -->
-        <div class="grid-container" id="grid-container">
-          <canvas id="grid-canvas"></canvas>
-          <div id="playhead-line" class="playhead-line"></div>
-          <div id="selection-box" class="selection-box hidden"></div>
-        </div>
-      </div>
-
-      <!-- FLOATING BOTTOM CENTER TOOLBAR (Icon Only) -->
-      <div class="floating-dock">
-        <button class="tool-btn active" data-tool="draw" title="Draw Note"><i data-lucide="pencil"></i></button>
-        <button class="tool-btn" data-tool="select" title="Select / Box Select"><i data-lucide="mouse-pointer-2"></i></button>
-        <button class="tool-btn" data-tool="move" title="Move Notes"><i data-lucide="move"></i></button>
-        <button class="tool-btn" data-tool="erase" title="Erase Note"><i data-lucide="eraser"></i></button>
-        <button class="tool-btn" data-tool="pan" title="Pan Canvas"><i data-lucide="hand"></i></button>
-        <div class="dock-divider"></div>
-        <button class="action-btn" id="btn-copy" title="Copy Selected"><i data-lucide="copy"></i></button>
-        <button class="action-btn" id="btn-paste" title="Paste"><i data-lucide="clipboard-paste"></i></button>
-        <div class="dock-divider"></div>
-        <button class="action-btn" id="btn-zoom-out" title="Zoom Out Horizontal"><i data-lucide="zoom-out"></i></button>
-        <button class="action-btn" id="btn-zoom-in" title="Zoom In Horizontal"><i data-lucide="zoom-in"></i></button>
-      </div>
-
-      <!-- COLLAPSIBLE RIGHT INSPECTOR SIDEBAR -->
-      <aside id="inspector-sidebar" class="inspector collapsed">
-        <button id="btn-toggle-inspector" class="inspector-toggle" title="Toggle Inspector">
-          <i data-lucide="chevron-left"></i>
+  <div id="app">
+    <!-- TOP TOOLBAR -->
+    <header class="top-toolbar">
+      <div class="toolbar-group transport-group">
+        <button id="btn-play" class="btn btn-primary" title="Play / Stop (Space)">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" id="icon-play">
+            <path d="M8 5v14l11-7z"/>
+          </svg>
+          <span class="btn-label">Play</span>
         </button>
-        <div class="inspector-content">
-          <h3>Note Inspector</h3>
-          <div id="inspector-empty">Tap or select a note to inspect its properties.</div>
-          <form id="inspector-form" class="hidden">
-            <label>Pitch
-              <select id="insp-pitch"></select>
+        <button id="btn-loop" class="btn active" title="Toggle Loop (L)">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/>
+            <path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>
+          </svg>
+          <span class="btn-label">Loop</span>
+        </button>
+        <button id="btn-ab-loop" class="btn" title="Toggle A-B Isolation">
+          <span class="badge-ab">A-B</span>
+        </button>
+      </div>
+
+      <div class="toolbar-group settings-group">
+        <label class="input-pill" title="Beats Per Minute">
+          <span>BPM</span>
+          <input type="number" id="input-bpm" value="120" min="40" max="240" />
+        </label>
+        <label class="input-pill" title="Total Bars">
+          <span>Bars</span>
+          <input type="number" id="input-bars" value="8" min="2" max="64" />
+        </label>
+        <button id="btn-effects" class="btn" title="Layer Tone & Effects">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/>
+            <line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/>
+            <line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/>
+            <line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/>
+            <line x1="17" y1="16" x2="23" y2="16"/>
+          </svg>
+          <span class="btn-label">Effects</span>
+        </button>
+      </div>
+
+      <!-- EXTENSIBLE VIEW SWITCHER -->
+      <nav class="toolbar-group view-switcher" id="view-switcher">
+        <button class="btn view-tab active" data-view="timeline">Timeline</button>
+        <button class="btn view-tab" data-view="sheet">Music Sheet</button>
+      </nav>
+
+      <div class="toolbar-group file-group">
+        <button id="btn-projects" class="btn" title="Project Manager">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+          </svg>
+          <span class="btn-label">Projects</span>
+        </button>
+        <button id="btn-json" class="btn" title="Import / Export JSON">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
+          </svg>
+          <span class="btn-label">JSON</span>
+        </button>
+        <button id="btn-wav" class="btn" title="Export WAV Audio">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span class="btn-label">WAV</span>
+        </button>
+        <button id="btn-clear" class="btn btn-danger" title="Clear All Notes">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+            <path d="M10 11v6"/><path d="M14 11v6"/>
+          </svg>
+        </button>
+        <button id="btn-toggle-inspector" class="btn" title="Toggle Inspector Sidebar (I)">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="workspace">
+      <!-- VIEW 1: TIMELINE VIEW -->
+      <section id="view-timeline" class="view-container active">
+        <div class="timeline-wrapper">
+          <!-- Top-left corner block -->
+          <div class="timeline-corner">
+            <span id="current-time-display">1:1:1</span>
+          </div>
+          <!-- Frozen Top Ruler & Sections -->
+          <div class="timeline-ruler-container" id="ruler-container">
+            <canvas id="ruler-canvas"></canvas>
+          </div>
+          <!-- Frozen Left Piano Roll Keys -->
+          <div class="timeline-keys-container" id="keys-container">
+            <canvas id="keys-canvas"></canvas>
+          </div>
+          <!-- Main Note Grid -->
+          <div class="timeline-grid-container" id="grid-container">
+            <canvas id="grid-canvas"></canvas>
+          </div>
+        </div>
+
+        <!-- FLOATING BOTTOM TOOLBAR (Icon-only + Shortcuts) -->
+        <div class="floating-toolbar" role="toolbar" aria-label="Timeline Tools">
+          <button class="tool-btn active" data-tool="draw" title="Draw Note (D)">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/>
+            </svg>
+          </button>
+          <button class="tool-btn" data-tool="move" title="Move / Resize Note (M)">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="5 9 2 12 5 15"/><polyline points="9 5 12 2 15 5"/>
+              <polyline points="15 19 12 22 9 19"/><polyline points="19 9 22 12 19 15"/>
+              <line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/>
+            </svg>
+          </button>
+          <button class="tool-btn" data-tool="erase" title="Erase Note (E)">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20 20H7L3 16c-.8-.8-.8-2 0-2.8L13.4 2.8c.8-.8 2-.8 2.8 0L21 7.6c.8.8.8 2 0 2.8L11 20"/>
+            </svg>
+          </button>
+          <button class="tool-btn" data-tool="select" title="Select / Drag Box (S)">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51L3 3z"/>
+            </svg>
+          </button>
+          <button class="tool-btn" data-tool="pan" title="Pan View (H)">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0"/><path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2"/>
+              <path d="M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>
+            </svg>
+          </button>
+          <div class="toolbar-divider"></div>
+          <button class="tool-btn" id="btn-zoom-out" title="Zoom Out Horizontal (-)">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/>
+            </svg>
+          </button>
+          <button class="tool-btn" id="btn-zoom-in" title="Zoom In Horizontal (+)">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              <line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/>
+            </svg>
+          </button>
+          <div class="toolbar-divider"></div>
+          <button class="tool-btn" id="btn-copy" title="Copy Selected (Ctrl+C)">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+            </svg>
+          </button>
+          <button class="tool-btn" id="btn-paste" title="Paste at Playhead (Ctrl+V)">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+              <rect x="8" y="2" width="8" height="4" rx="1" ry="1"/>
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- VIEW 2: MUSIC SHEET VIEW -->
+      <section id="view-sheet" class="view-container">
+        <div class="sheet-header">
+          <div>
+            <h2 id="sheet-project-title">Untitled Composition</h2>
+            <p class="sheet-meta">Grand Staff (Treble G & Bass F) • 2 Bars per Row • Auto-synced with Timeline</p>
+          </div>
+          <div class="sheet-filter">
+            <label>Layer Filter:
+              <select id="sheet-layer-filter">
+                <option value="all">All Layers</option>
+              </select>
             </label>
-            <label>Start Step (16th)
-              <input type="number" id="insp-start" min="0" step="1" />
+          </div>
+        </div>
+        <div id="sheet-canvas-container" class="sheet-scroll-area"></div>
+      </section>
+
+      <!-- RIGHT COLLAPSIBLE INSPECTOR SIDEBAR -->
+      <aside id="inspector-sidebar" class="inspector-sidebar">
+        <div class="inspector-header">
+          <h3>Inspector</h3>
+          <button id="btn-close-inspector" class="btn-icon">✕</button>
+        </div>
+
+        <div class="inspector-scroll">
+          <!-- 1. SELECTED NOTE PROPERTIES -->
+          <div class="inspector-section">
+            <h4>Note Properties</h4>
+            <div id="note-inspector-empty" class="muted-text">
+              Select a note in Timeline to inspect or edit properties.
+            </div>
+            <div id="note-inspector-form" class="hidden">
+              <div class="form-row">
+                <label>Pitch</label>
+                <select id="prop-note-pitch"></select>
+              </div>
+              <div class="form-row">
+                <label>Start (16th step)</label>
+                <input type="number" id="prop-note-start" min="0" step="1" />
+              </div>
+              <div class="form-row">
+                <label>Duration (16ths)</label>
+                <input type="number" id="prop-note-duration" min="1" max="64" step="1" />
+              </div>
+              <div class="form-row">
+                <label>Velocity (0.1 - 1.0)</label>
+                <input type="range" id="prop-note-velocity" min="0.1" max="1" step="0.05" />
+              </div>
+              <div class="form-row">
+                <label>Layer</label>
+                <select id="prop-note-layer"></select>
+              </div>
+              <button id="btn-delete-selected" class="btn btn-danger full-width">Delete Selected</button>
+            </div>
+          </div>
+
+          <!-- 2. A-B ISOLATION LOOP -->
+          <div class="inspector-section">
+            <h4>A–B Point Isolation</h4>
+            <div class="form-grid-2">
+              <label>Point A (Bar)
+                <input type="number" id="ab-start-bar" value="1" min="1" />
+              </label>
+              <label>Point B (Bar)
+                <input type="number" id="ab-end-bar" value="3" min="2" />
+              </label>
+            </div>
+            <label class="checkbox-row">
+              <input type="checkbox" id="chk-ab-enabled" />
+              <span>Enable A–B Isolation Loop</span>
             </label>
-            <label>Duration (16ths)
-              <input type="number" id="insp-duration" min="1" max="64" step="1" />
-            </label>
-            <label>Velocity (0.1 - 1.0)
-              <input type="range" id="insp-velocity" min="0.1" max="1" step="0.05" />
-            </label>
-            <button type="button" id="insp-delete" class="btn-danger-full">Delete Selected</button>
-          </form>
+          </div>
+
+          <!-- 3. NOTE LAYERS (WITH INDEPENDENT TONE & EFFECTS) -->
+          <div class="inspector-section">
+            <div class="section-title-row">
+              <h4>Note Layers</h4>
+              <button id="btn-add-layer" class="btn btn-sm">+ Layer</button>
+            </div>
+            <div id="layers-list" class="item-list"></div>
+          </div>
+
+          <!-- 4. NOTE SECTIONS (GROUP BY BAR) -->
+          <div class="inspector-section">
+            <div class="section-title-row">
+              <h4>Sections (By Bar)</h4>
+              <button id="btn-add-section" class="btn btn-sm">+ Section</button>
+            </div>
+            <div id="sections-list" class="item-list"></div>
+          </div>
         </div>
       </aside>
-    </section>
+    </main>
+  </div>
 
-    <!-- MUSIC SHEET VIEW (Placeholder for future expansion) -->
-    <section id="view-sheet" class="view-container">
-      <div class="placeholder-view">
-        <i data-lucide="music" size="48"></i>
-        <h2>Music Sheet View</h2>
-        <p>Notation rendering module ready for future integration.</p>
+  <!-- MODAL: EFFECTS & TONE CONFIGURATOR -->
+  <div id="modal-effects" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Layer Tone & Effects</h3>
+        <button class="btn-icon close-modal">✕</button>
       </div>
-    </section>
-  </main>
-
-  <!-- MODAL: EFFECTS CONFIGURATION -->
-  <dialog id="modal-effects" class="studio-modal">
-    <div class="modal-header">
-      <h3>Audio Effects Rack</h3>
-      <button class="close-modal"><i data-lucide="x"></i></button>
-    </div>
-    <div class="modal-body">
-      <label class="select-row">Active Effect
-        <select id="effect-selector">
-          <option value="none">1. No Effect (Dry Grand Piano)</option>
-          <option value="reverb">2. Concert Hall Reverb</option>
-          <option value="delay">3. Stereo Ping-Pong Delay</option>
-        </select>
-      </label>
-
-      <!-- Reverb Config -->
-      <div id="config-reverb" class="fx-config hidden">
-        <label>Decay Time (sec): <span id="val-rev-decay">2.5</span>
-          <input type="range" id="fx-rev-decay" min="0.5" max="8" step="0.1" value="2.5" />
-        </label>
-        <label>Wet Mix: <span id="val-rev-wet">0.35</span>
-          <input type="range" id="fx-rev-wet" min="0" max="1" step="0.05" value="0.35" />
-        </label>
-      </div>
-
-      <!-- Delay Config -->
-      <div id="config-delay" class="fx-config hidden">
-        <label>Delay Time:
-          <select id="fx-del-time">
-            <option value="8n">1/8 Note</option>
-            <option value="8n.">Dotted 1/8</option>
-            <option value="4n">1/4 Note</option>
-            <option value="16n">1/16 Note</option>
+      <div class="modal-body">
+        <div class="form-row">
+          <label>Target Layer</label>
+          <select id="fx-layer-select"></select>
+        </div>
+        <div class="form-row">
+          <label>Tone / Effect Preset</label>
+          <select id="fx-preset-select">
+            <option value="none">1. No Effect (Grand Piano)</option>
+            <option value="reverb">2. Reverb (Concert Hall)</option>
+            <option value="delay">3. Delay (Stereo Echo)</option>
+            <option value="acoustic">4. Acoustic (Warm Plucked)</option>
+            <option value="saxophone">5. Saxophone (Expressive Reed)</option>
           </select>
-        </label>
-        <label>Feedback: <span id="val-del-fb">0.3</span>
-          <input type="range" id="fx-del-fb" min="0" max="0.85" step="0.05" value="0.3" />
-        </label>
-        <label>Wet Mix: <span id="val-del-wet">0.3</span>
-          <input type="range" id="fx-del-wet" min="0" max="1" step="0.05" value="0.3" />
-        </label>
+        </div>
+
+        <div id="fx-controls-container" class="fx-controls"></div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-preview-tone" class="btn">Test Sound</button>
+        <button class="btn btn-primary close-modal">Done</button>
       </div>
     </div>
-  </dialog>
+  </div>
 
   <!-- MODAL: PROJECT MANAGER -->
-  <dialog id="modal-projects" class="studio-modal">
-    <div class="modal-header">
-      <h3>Project Manager</h3>
-      <button class="close-modal"><i data-lucide="x"></i></button>
-    </div>
-    <div class="modal-body">
-      <div class="save-row">
-        <input type="text" id="project-name-input" placeholder="Song title..." />
-        <button id="btn-save-project" class="primary">Save</button>
+  <div id="modal-projects" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Project Manager</h3>
+        <button class="btn-icon close-modal">✕</button>
       </div>
-      <ul id="project-list" class="project-list"></ul>
+      <div class="modal-body">
+        <div class="form-row">
+          <label>Current Project Name</label>
+          <div class="inline-input">
+            <input type="text" id="project-name-input" value="Untitled Composition" />
+            <button id="btn-save-project" class="btn btn-primary">Save</button>
+          </div>
+        </div>
+        <h4>Saved Browser Projects</h4>
+        <div id="saved-projects-list" class="item-list"></div>
+      </div>
     </div>
-  </dialog>
+  </div>
 
-  <!-- MODAL: JSON IMPORT / EXPORT -->
-  <dialog id="modal-json" class="studio-modal">
-    <div class="modal-header">
-      <h3>Import / Export JSON</h3>
-      <button class="close-modal"><i data-lucide="x"></i></button>
-    </div>
-    <div class="modal-body">
-      <textarea id="json-textarea" rows="8" placeholder="Paste project JSON here..."></textarea>
-      <div class="modal-actions">
-        <button id="btn-download-json">Download .JSON</button>
-        <button id="btn-load-json" class="primary">Load JSON</button>
+  <!-- MODAL: IMPORT / EXPORT JSON -->
+  <div id="modal-json" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Import / Export JSON</h3>
+        <button class="btn-icon close-modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <textarea id="json-textarea" rows="10" spellcheck="false"></textarea>
+        <div class="modal-actions-row">
+          <button id="btn-download-json" class="btn">Download .json</button>
+          <label class="btn">
+            Upload .json
+            <input type="file" id="file-upload-json" accept=".json" hidden />
+          </label>
+          <button id="btn-apply-json" class="btn btn-primary">Load JSON</button>
+        </div>
       </div>
     </div>
-  </dialog>
+  </div>
 
   <script src="app.js"></script>
 </body>
