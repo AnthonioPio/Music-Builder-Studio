@@ -1,0 +1,2105 @@
+{
+  "id": "proj_1cz8v9l",
+  "name": "Peaceful Days",
+  "bars": 41,
+  "bpm": 150,
+  "beatsPerBar": 4,
+  "notes": [
+    {
+      "id": "n_dghab2r",
+      "midi": 67,
+      "startBeat": 2,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_e9e492r",
+      "midi": 69,
+      "startBeat": 3,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_g78twyt",
+      "midi": 71,
+      "startBeat": 4,
+      "duration": 2,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_v3kry5x",
+      "midi": 69,
+      "startBeat": 6,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_9p2wyry",
+      "midi": 71,
+      "startBeat": 7,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_qx5r58w",
+      "midi": 72,
+      "startBeat": 8,
+      "duration": 2,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_ytcm8l0",
+      "midi": 71,
+      "startBeat": 10,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_qetzit5",
+      "midi": 72,
+      "startBeat": 11,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_xdepfwn",
+      "midi": 74,
+      "startBeat": 12,
+      "duration": 2,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_898txjv",
+      "midi": 55,
+      "startBeat": 4,
+      "duration": 4,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_ae8j76v",
+      "midi": 59,
+      "startBeat": 5,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_9035rar",
+      "midi": 62,
+      "startBeat": 6,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_ml82i17",
+      "midi": 67,
+      "startBeat": 7,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_gql3ci4",
+      "midi": 57,
+      "startBeat": 8,
+      "duration": 4,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_y9ma9c4",
+      "midi": 60,
+      "startBeat": 9,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_tquu69h",
+      "midi": 64,
+      "startBeat": 10,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_j146o9x",
+      "midi": 69,
+      "startBeat": 11,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_3gaoztr",
+      "midi": 59,
+      "startBeat": 12,
+      "duration": 4,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_nh6pop2",
+      "midi": 62,
+      "startBeat": 13,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_3cuzmqk",
+      "midi": 66,
+      "startBeat": 14,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_v3q0uk8",
+      "midi": 71,
+      "startBeat": 15,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_lh2c3z1",
+      "midi": 71,
+      "startBeat": 15,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_bndti64",
+      "midi": 67,
+      "startBeat": 16,
+      "duration": 2,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_zc9mfsh",
+      "midi": 55,
+      "startBeat": 16,
+      "duration": 4,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_l29ym15",
+      "midi": 59,
+      "startBeat": 17,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_8rn2gp4",
+      "midi": 62,
+      "startBeat": 18,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_k35edms",
+      "midi": 67,
+      "startBeat": 19,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_wyrnzl6",
+      "midi": 76,
+      "startBeat": 18,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_z3qpbml",
+      "midi": 78,
+      "startBeat": 19,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_pyli97w",
+      "midi": 79,
+      "startBeat": 20,
+      "duration": 2,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_aoob6sf",
+      "midi": 78,
+      "startBeat": 22,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_7plo21w",
+      "midi": 76,
+      "startBeat": 23,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_fp8xqat",
+      "midi": 74,
+      "startBeat": 24,
+      "duration": 2,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_tzjek8l",
+      "midi": 67,
+      "startBeat": 26,
+      "duration": 2,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_sbjgf7k",
+      "midi": 74,
+      "startBeat": 28,
+      "duration": 6,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_su6tf50",
+      "midi": 52,
+      "startBeat": 20,
+      "duration": 4,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_m57iawr",
+      "midi": 55,
+      "startBeat": 21,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_ohw7nto",
+      "midi": 59,
+      "startBeat": 22,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_4zehhlw",
+      "midi": 64,
+      "startBeat": 23,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_tk33wek",
+      "midi": 59,
+      "startBeat": 24,
+      "duration": 4,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_xuu8340",
+      "midi": 62,
+      "startBeat": 25,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_nhyn2af",
+      "midi": 67,
+      "startBeat": 26,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_2r3kbjc",
+      "midi": 71,
+      "startBeat": 27,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_uodj6g7",
+      "midi": 62,
+      "startBeat": 28,
+      "duration": 4,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_8esfh2m",
+      "midi": 67,
+      "startBeat": 29,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_wy0mh02",
+      "midi": 69,
+      "startBeat": 30,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_kpdgtra",
+      "midi": 74,
+      "startBeat": 31,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_ll2t5kq",
+      "midi": 62,
+      "startBeat": 32,
+      "duration": 2,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_hhe6dp1",
+      "midi": 66,
+      "startBeat": 32,
+      "duration": 2,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_j5klk8f",
+      "midi": 69,
+      "startBeat": 32,
+      "duration": 2,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_wsuymt9",
+      "midi": 67,
+      "startBeat": 34,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_cogpo54",
+      "midi": 69,
+      "startBeat": 35,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_0uj3pvk",
+      "midi": 71,
+      "startBeat": 36,
+      "duration": 2,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_gbduotv",
+      "midi": 69,
+      "startBeat": 38,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_3hr7q2m",
+      "midi": 71,
+      "startBeat": 39,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_zfcqst4",
+      "midi": 72,
+      "startBeat": 40,
+      "duration": 2,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_efh9xl8",
+      "midi": 71,
+      "startBeat": 42,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_a4ei7eg",
+      "midi": 72,
+      "startBeat": 43,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_yxah5ws",
+      "midi": 74,
+      "startBeat": 44,
+      "duration": 2,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_y6qwpqh",
+      "midi": 78,
+      "startBeat": 46,
+      "duration": 2,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_99e3xiq",
+      "midi": 79,
+      "startBeat": 48,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_ue2iipi",
+      "midi": 55,
+      "startBeat": 36,
+      "duration": 4,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_dvzi4pe",
+      "midi": 59,
+      "startBeat": 37,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_3vgogsg",
+      "midi": 62,
+      "startBeat": 38,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_4gn8foy",
+      "midi": 67,
+      "startBeat": 39,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_zweboas",
+      "midi": 57,
+      "startBeat": 40,
+      "duration": 4,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_rphoffb",
+      "midi": 60,
+      "startBeat": 41,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_h76nny4",
+      "midi": 64,
+      "startBeat": 42,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_uvgqdih",
+      "midi": 69,
+      "startBeat": 43,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_fekchuk",
+      "midi": 59,
+      "startBeat": 44,
+      "duration": 2,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_7kl77bq",
+      "midi": 67,
+      "startBeat": 44,
+      "duration": 2,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_n3idh4g",
+      "midi": 63,
+      "startBeat": 46,
+      "duration": 2,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_p48ytvc",
+      "midi": 64,
+      "startBeat": 48,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_hda19zm",
+      "midi": 69,
+      "startBeat": 46,
+      "duration": 2,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_ewv1l72",
+      "midi": 71,
+      "startBeat": 48,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_g8vg5mh",
+      "midi": 78,
+      "startBeat": 50,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_8exkqxx",
+      "midi": 76,
+      "startBeat": 51,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_3hter9p",
+      "midi": 74,
+      "startBeat": 52,
+      "duration": 2,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_n3w7wui",
+      "midi": 67,
+      "startBeat": 54,
+      "duration": 2,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_s05qi4f",
+      "midi": 72,
+      "startBeat": 56,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_jtb6ihb",
+      "midi": 71,
+      "startBeat": 57,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_j73gfcy",
+      "midi": 69,
+      "startBeat": 58,
+      "duration": 2,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_xnl0mh3",
+      "midi": 67,
+      "startBeat": 60,
+      "duration": 6,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_hywy0w1",
+      "midi": 57,
+      "startBeat": 52,
+      "duration": 4,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_h4cz25t",
+      "midi": 62,
+      "startBeat": 56,
+      "duration": 4,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_zkznagv",
+      "midi": 55,
+      "startBeat": 60,
+      "duration": 4,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_zrdmmff",
+      "midi": 60,
+      "startBeat": 53,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_uipjm16",
+      "midi": 64,
+      "startBeat": 54,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_z8bwz7d",
+      "midi": 69,
+      "startBeat": 55,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_44npym2",
+      "midi": 66,
+      "startBeat": 57,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_982kk9f",
+      "midi": 69,
+      "startBeat": 58,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_buo7vq5",
+      "midi": 74,
+      "startBeat": 59,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_mfoarkg",
+      "midi": 60,
+      "startBeat": 61,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_afil9ua",
+      "midi": 62,
+      "startBeat": 62,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_zg37ll9",
+      "midi": 67,
+      "startBeat": 63,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_s466wrg",
+      "midi": 59,
+      "startBeat": 64,
+      "duration": 2,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_37p18s3",
+      "midi": 55,
+      "startBeat": 64,
+      "duration": 2,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_af40o3q",
+      "midi": 62,
+      "startBeat": 64,
+      "duration": 2,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_cmyreb0",
+      "midi": 71,
+      "startBeat": 66,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_8lxp9sz",
+      "midi": 72,
+      "startBeat": 67,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_klgqrkh",
+      "midi": 74,
+      "startBeat": 68,
+      "duration": 1.5,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_xgj9k45",
+      "midi": 74,
+      "startBeat": 70,
+      "duration": 1.5,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_irh190i",
+      "midi": 74,
+      "startBeat": 72,
+      "duration": 1.5,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_uzvwy9x",
+      "midi": 74,
+      "startBeat": 74,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_m4i483i",
+      "midi": 76,
+      "startBeat": 75,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_tyv0f00",
+      "midi": 74,
+      "startBeat": 76,
+      "duration": 1.5,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_hcncz4n",
+      "midi": 55,
+      "startBeat": 68,
+      "duration": 4,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_jrh91q8",
+      "midi": 54,
+      "startBeat": 72,
+      "duration": 4,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_lx7b104",
+      "midi": 53,
+      "startBeat": 76,
+      "duration": 4,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_qieqnxb",
+      "midi": 52,
+      "startBeat": 80,
+      "duration": 4,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_gdczitd",
+      "midi": 57,
+      "startBeat": 84,
+      "duration": 4,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_txb6wub",
+      "midi": 56,
+      "startBeat": 88,
+      "duration": 4,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_ftiy4nf",
+      "midi": 55,
+      "startBeat": 92,
+      "duration": 4,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_ogkg9z6",
+      "midi": 54,
+      "startBeat": 96,
+      "duration": 4,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_f15ijo6",
+      "midi": 55,
+      "startBeat": 100,
+      "duration": 4,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_48jtk5v",
+      "midi": 74,
+      "startBeat": 78,
+      "duration": 1.5,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_b9o4jrp",
+      "midi": 74,
+      "startBeat": 80,
+      "duration": 1.5,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_u06rerw",
+      "midi": 69,
+      "startBeat": 82,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_4055xpf",
+      "midi": 71,
+      "startBeat": 83,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_opfv9fw",
+      "midi": 72,
+      "startBeat": 84,
+      "duration": 1.5,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_if0uflw",
+      "midi": 72,
+      "startBeat": 86,
+      "duration": 1.5,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_3f4i6dq",
+      "midi": 72,
+      "startBeat": 88,
+      "duration": 1.5,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_yu69lcz",
+      "midi": 62,
+      "startBeat": 69,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_v685ogi",
+      "midi": 67,
+      "startBeat": 69,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_ht4do4s",
+      "midi": 67,
+      "startBeat": 71,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_62hfxlv",
+      "midi": 62,
+      "startBeat": 71,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_auc9jrg",
+      "midi": 62,
+      "startBeat": 73,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_q8zg8jo",
+      "midi": 62,
+      "startBeat": 75,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_h58sizv",
+      "midi": 69,
+      "startBeat": 73,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_4pozfc8",
+      "midi": 69,
+      "startBeat": 75,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_ze4zoek",
+      "midi": 69,
+      "startBeat": 77,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_ya88u53",
+      "midi": 69,
+      "startBeat": 79,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_rt9j3sq",
+      "midi": 62,
+      "startBeat": 77,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_gybr8x1",
+      "midi": 62,
+      "startBeat": 79,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_20ttxa4",
+      "midi": 68,
+      "startBeat": 81,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_vtt34p5",
+      "midi": 68,
+      "startBeat": 83,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_66rbkzg",
+      "midi": 62,
+      "startBeat": 81,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_xoak4w2",
+      "midi": 62,
+      "startBeat": 83,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_wqvwwvf",
+      "midi": 64,
+      "startBeat": 85,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_fopiukh",
+      "midi": 67,
+      "startBeat": 85,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_0vufsk0",
+      "midi": 64,
+      "startBeat": 87,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_tf1yspd",
+      "midi": 67,
+      "startBeat": 87,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_75aoxmm",
+      "midi": 64,
+      "startBeat": 89,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_mz8r2tq",
+      "midi": 68,
+      "startBeat": 89,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_9eh4ut6",
+      "midi": 64,
+      "startBeat": 91,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_8ouq605",
+      "midi": 68,
+      "startBeat": 91,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_jcxnevw",
+      "midi": 64,
+      "startBeat": 93,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_xtryemn",
+      "midi": 64,
+      "startBeat": 95,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_utnljyo",
+      "midi": 69,
+      "startBeat": 93,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_6ddyd6i",
+      "midi": 69,
+      "startBeat": 95,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_xlw0try",
+      "midi": 72,
+      "startBeat": 90,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_6n12fck",
+      "midi": 74,
+      "startBeat": 91,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_roa5agc",
+      "midi": 72,
+      "startBeat": 92,
+      "duration": 1.5,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_dvfr3te",
+      "midi": 72,
+      "startBeat": 94,
+      "duration": 1.5,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_lnw3amv",
+      "midi": 74,
+      "startBeat": 96,
+      "duration": 1.5,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_oz5idz2",
+      "midi": 62,
+      "startBeat": 97,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_k3uya84",
+      "midi": 62,
+      "startBeat": 99,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_nsnngtr",
+      "midi": 69,
+      "startBeat": 97,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_4e7kxr2",
+      "midi": 69,
+      "startBeat": 99,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_amldkbg",
+      "midi": 71,
+      "startBeat": 98,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_ko0y3l0",
+      "midi": 72,
+      "startBeat": 99,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_v0vbvdq",
+      "midi": 74,
+      "startBeat": 100,
+      "duration": 1.5,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_yek317x",
+      "midi": 62,
+      "startBeat": 101,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_ga0r5m0",
+      "midi": 62,
+      "startBeat": 103,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_jb70ks6",
+      "midi": 67,
+      "startBeat": 101,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_cgp5qgq",
+      "midi": 67,
+      "startBeat": 103,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_rnbawxw",
+      "midi": 74,
+      "startBeat": 102,
+      "duration": 1.5,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_migfl54",
+      "midi": 74,
+      "startBeat": 104,
+      "duration": 1.5,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_6c6aj7f",
+      "midi": 76,
+      "startBeat": 106,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_4pdxqtl",
+      "midi": 78,
+      "startBeat": 107,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_zcvzaqk",
+      "midi": 79,
+      "startBeat": 108,
+      "duration": 2,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_2x0jnam",
+      "midi": 78,
+      "startBeat": 110,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_kfowcem",
+      "midi": 76,
+      "startBeat": 111,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_s0c2att",
+      "midi": 74,
+      "startBeat": 112,
+      "duration": 2,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_wgpcsy8",
+      "midi": 67,
+      "startBeat": 114,
+      "duration": 2,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_g1qjgw8",
+      "midi": 54,
+      "startBeat": 104,
+      "duration": 4,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_6imirdv",
+      "midi": 52,
+      "startBeat": 108,
+      "duration": 4,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_d2ujupx",
+      "midi": 62,
+      "startBeat": 105,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_7cfswfu",
+      "midi": 69,
+      "startBeat": 105,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_ubfhbug",
+      "midi": 69,
+      "startBeat": 107,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_g24ze28",
+      "midi": 62,
+      "startBeat": 107,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_dkftpse",
+      "midi": 71,
+      "startBeat": 109,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_mz6wdus",
+      "midi": 67,
+      "startBeat": 109,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_igtakdh",
+      "midi": 67,
+      "startBeat": 111,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_l7pj9y4",
+      "midi": 71,
+      "startBeat": 111,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_4qz2egs",
+      "midi": 59,
+      "startBeat": 112,
+      "duration": 4,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_8tu7ecq",
+      "midi": 62,
+      "startBeat": 113,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_6uvcxsx",
+      "midi": 67,
+      "startBeat": 113,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_x64gliq",
+      "midi": 62,
+      "startBeat": 115,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_77v5qd3",
+      "midi": 67,
+      "startBeat": 115,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_m9gwn10",
+      "midi": 72,
+      "startBeat": 116,
+      "duration": 2,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_r43si7e",
+      "midi": 71,
+      "startBeat": 118,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_lhgwnqz",
+      "midi": 69,
+      "startBeat": 119,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_doguvpx",
+      "midi": 67,
+      "startBeat": 120,
+      "duration": 2,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_py75ezu",
+      "midi": 66,
+      "startBeat": 122,
+      "duration": 2,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_xjjt0es",
+      "midi": 60,
+      "startBeat": 116,
+      "duration": 4,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_pvv7wfk",
+      "midi": 62,
+      "startBeat": 120,
+      "duration": 4,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_a9a371p",
+      "midi": 55,
+      "startBeat": 124,
+      "duration": 4,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_lrcv1ty",
+      "midi": 64,
+      "startBeat": 117,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_b9lij9c",
+      "midi": 67,
+      "startBeat": 117,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_lus7pm0",
+      "midi": 64,
+      "startBeat": 119,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_z7leq1t",
+      "midi": 67,
+      "startBeat": 119,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_5d35kij",
+      "midi": 57,
+      "startBeat": 120,
+      "duration": 4,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_gpg0il6",
+      "midi": 67,
+      "startBeat": 120,
+      "duration": 2,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_gdl2i9a",
+      "midi": 66,
+      "startBeat": 122,
+      "duration": 2,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_x7bp4sw",
+      "midi": 60,
+      "startBeat": 125,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_vmqq1jb",
+      "midi": 67,
+      "startBeat": 124,
+      "duration": 2,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_f5ph5v2",
+      "midi": 62,
+      "startBeat": 126,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_tymx8yb",
+      "midi": 67,
+      "startBeat": 127,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_uct3iah",
+      "midi": 59,
+      "startBeat": 128,
+      "duration": 2,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_pc1cxob",
+      "midi": 67,
+      "startBeat": 124,
+      "duration": 6,
+      "velocity": 0.85,
+      "layerId": "layer_main"
+    },
+    {
+      "id": "n_mb5p6hx",
+      "midi": 55,
+      "startBeat": 128,
+      "duration": 2,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_jup9jsf",
+      "midi": 67,
+      "startBeat": 128,
+      "duration": 2,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_2dsxutz",
+      "midi": 55,
+      "startBeat": 132,
+      "duration": 4,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_096if4x",
+      "midi": 62,
+      "startBeat": 131,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_qm1k1cg",
+      "midi": 69,
+      "startBeat": 131,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_phpo7ow",
+      "midi": 71,
+      "startBeat": 130,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_94l82ge",
+      "midi": 72,
+      "startBeat": 131,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_dmzavoh",
+      "midi": 74,
+      "startBeat": 132,
+      "duration": 1.5,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_6gahyiq",
+      "midi": 62,
+      "startBeat": 133,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_srdm8y6",
+      "midi": 62,
+      "startBeat": 135,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_j3djsq3",
+      "midi": 67,
+      "startBeat": 133,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_rg2v908",
+      "midi": 67,
+      "startBeat": 135,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_k6mpexd",
+      "midi": 74,
+      "startBeat": 134,
+      "duration": 1.5,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_25kbyf5",
+      "midi": 74,
+      "startBeat": 136,
+      "duration": 1.5,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_3v2q20f",
+      "midi": 76,
+      "startBeat": 138,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_xlqn40f",
+      "midi": 78,
+      "startBeat": 139,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_4j95tdc",
+      "midi": 79,
+      "startBeat": 140,
+      "duration": 2,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_6uoubye",
+      "midi": 78,
+      "startBeat": 142,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_0ut9zbi",
+      "midi": 76,
+      "startBeat": 143,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_3g376mv",
+      "midi": 74,
+      "startBeat": 144,
+      "duration": 2,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_u7nb8ez",
+      "midi": 54,
+      "startBeat": 136,
+      "duration": 4,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_mlxw76p",
+      "midi": 52,
+      "startBeat": 140,
+      "duration": 4,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_uu523w1",
+      "midi": 62,
+      "startBeat": 137,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_jfh9ib0",
+      "midi": 69,
+      "startBeat": 137,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_mzp7n5v",
+      "midi": 69,
+      "startBeat": 139,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_iqxjvf5",
+      "midi": 62,
+      "startBeat": 139,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_zfcjxig",
+      "midi": 71,
+      "startBeat": 141,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_xonoeqf",
+      "midi": 67,
+      "startBeat": 141,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_corqac8",
+      "midi": 67,
+      "startBeat": 143,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_k8zpekq",
+      "midi": 71,
+      "startBeat": 143,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_9p8rjhn",
+      "midi": 59,
+      "startBeat": 144,
+      "duration": 4,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_t5zf8bs",
+      "midi": 62,
+      "startBeat": 145,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_oyrnhab",
+      "midi": 67,
+      "startBeat": 145,
+      "duration": 3,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_2ext6z1",
+      "midi": 62,
+      "startBeat": 147,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_ddttz1u",
+      "midi": 72,
+      "startBeat": 148,
+      "duration": 2,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_eznusge",
+      "midi": 71,
+      "startBeat": 150,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_f75u34p",
+      "midi": 69,
+      "startBeat": 151,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_r8svfhc",
+      "midi": 67,
+      "startBeat": 152,
+      "duration": 2,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_y0msoae",
+      "midi": 66,
+      "startBeat": 154,
+      "duration": 2,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_i9ndaeb",
+      "midi": 60,
+      "startBeat": 148,
+      "duration": 4,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_lci4ks6",
+      "midi": 62,
+      "startBeat": 152,
+      "duration": 4,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_5xvrgjc",
+      "midi": 55,
+      "startBeat": 156,
+      "duration": 6,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_9zw4w4l",
+      "midi": 64,
+      "startBeat": 149,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_gsgxfjy",
+      "midi": 67,
+      "startBeat": 149,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_4cc80bf",
+      "midi": 64,
+      "startBeat": 151,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_cjlikss",
+      "midi": 67,
+      "startBeat": 151,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_m1q77ps",
+      "midi": 57,
+      "startBeat": 152,
+      "duration": 4,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_oea7dld",
+      "midi": 60,
+      "startBeat": 157,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_cnky63j",
+      "midi": 62,
+      "startBeat": 158,
+      "duration": 1,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_k096g0u",
+      "midi": 59,
+      "startBeat": 160,
+      "duration": 2,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    },
+    {
+      "id": "n_n2o87cp",
+      "midi": 67,
+      "startBeat": 156,
+      "duration": 6,
+      "velocity": 0.85,
+      "layerId": "layer_glsj42k"
+    }
+  ]
+}
