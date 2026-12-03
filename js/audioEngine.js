@@ -1,385 +1,308 @@
-import { store } from './state.js';
+import { store } from "./state.js";
 
 class AudioEngine {
   constructor() {
-    this.initialized = false;
-    this.layerSynths = new Map();
+    this.layerNodes = new Map();
     this.masterGain = null;
-    this.reverb = null;
-    this.delay = null;
-    this.chorus = null;
     this.rafId = null;
-    this.scheduledEvents = [];
+    this.lastStepBeat = -1;
+    this.startWallTime = 0;
+    this.startBeatOffset = 0;
   }
 
   async init() {
-    if (this.initialized) return;
-    await Tone.start();
-
-    this.masterGain = new Tone.Gain(store.ui.masterVolume).toDestination();
-    this.reverb = new Tone.Reverb({ decay: 2.2, wet: 0.2 }).connect(this.masterGain);
-    this.delay = new Tone.FeedbackDelay({ delayTime: 0.25, feedback: 0.25, wet: 0 }).connect(this.reverb);
-    this.chorus = new Tone.Chorus({ frequency: 2.5, delayTime: 3.5, depth: 0.5, wet: 0 }).start().connect(this.delay);
-
-    this.initialized = true;
-    this.syncAudioGraph();
+    if (Tone.context.state !== "running") {
+      await Tone.start();
+    }
+    if (!this.masterGain) {
+      this.masterGain = new Tone.Gain(store.ui.masterVolume).toDestination();
+    }
   }
 
-  getInstrumentConfig(effectType, settings) {
-    const baseAttack = settings.attack ?? 0.02;
-    const baseRelease = settings.release ?? 0.5;
+  createInstrumentSynth(instrumentName, destination) {
+    // "No Effect" default uses "Piano", modeled to sound warm & rich like a Grand Piano
+    const isPerc = ["Drum Kit", "Kick", "Snare", "Hi-Hat", "Cymbals", "Toms", "Drum Machine", "Conga", "Bongo", "Tambourine", "Drum Sampler"].includes(instrumentName);
 
-    switch (effectType) {
-      case 'none': // Grand Piano timbre (lightweight harmonic triangle/sine blend + crisp envelope)
-        return {
-          oscillator: { type: 'fmsine', harmonicity: 2, modulationIndex: 1.4 },
-          envelope: { attack: 0.008, decay: 0.45, sustain: 0.25, release: 0.85 },
-          reverbWet: 0.06,
-          delayWet: 0
-        };
-      case 'reverb':
-        return {
-          oscillator: { type: 'fmsine', harmonicity: 2, modulationIndex: 1.4 },
-          envelope: { attack: 0.01, decay: 0.5, sustain: 0.3, release: 1.1 },
-          reverbWet: settings.reverbWet ?? 0.5,
-          delayWet: 0
-        };
-      case 'delay':
-        return {
-          oscillator: { type: 'triangle' },
-          envelope: { attack: 0.01, decay: 0.3, sustain: 0.3, release: 0.6 },
-          reverbWet: 0.1,
-          delayWet: settings.delayWet ?? 0.45
-        };
-      case 'acoustic':
-        return {
-          oscillator: { type: 'triangle' },
-          envelope: { attack: 0.015, decay: 0.4, sustain: 0.2, release: 0.7 }
-        };
-      case 'saxophone':
-        return {
-          oscillator: { type: 'sawtooth' },
-          envelope: { attack: 0.08, decay: 0.2, sustain: 0.75, release: 0.25 }
-        };
-      case 'guitar':
-        return {
-          oscillator: { type: 'fmsine', harmonicity: 3, modulationIndex: 2.5 },
-          envelope: { attack: 0.005, decay: 0.5, sustain: 0.1, release: 0.6 }
-        };
-      case 'strings':
-        return {
-          oscillator: { type: 'sawtooth' },
-          envelope: { attack: 0.28, decay: 0.3, sustain: 0.85, release: 0.8 }
-        };
-      case 'violin':
-        return {
-          oscillator: { type: 'sawtooth' },
-          envelope: { attack: 0.18, decay: 0.2, sustain: 0.85, release: 0.45 }
-        };
-      case 'cello':
-        return {
-          oscillator: { type: 'fmsawtooth', harmonicity: 1, modulationIndex: 1.2 },
-          envelope: { attack: 0.22, decay: 0.25, sustain: 0.8, release: 0.55 }
-        };
-      case 'flute':
-        return {
-          oscillator: { type: 'sine' },
-          envelope: { attack: 0.09, decay: 0.15, sustain: 0.8, release: 0.3 }
-        };
-      case 'trumpet':
-        return {
-          oscillator: { type: 'square' },
-          envelope: { attack: 0.05, decay: 0.15, sustain: 0.8, release: 0.2 }
-        };
-      case 'harp':
-        return {
-          oscillator: { type: 'triangle' },
-          envelope: { attack: 0.004, decay: 0.8, sustain: 0.05, release: 1.2 }
-        };
-      case 'accordion':
-        return {
-          oscillator: { type: 'fmsquare', harmonicity: 1.5, modulationIndex: 1.1 },
-          envelope: { attack: 0.06, decay: 0.1, sustain: 0.9, release: 0.2 }
-        };
-      case 'organ':
-        return {
-          oscillator: { type: 'amsine', harmonicity: 2 },
-          envelope: { attack: 0.02, decay: 0.05, sustain: 1.0, release: 0.15 }
-        };
+    if (isPerc) {
+      const drum = new Tone.MembraneSynth({
+        pitchDecay: 0.04,
+        octaves: 4,
+        envelope: { attack: 0.002, decay: 0.25, sustain: 0.01, release: 0.3 }
+      }).connect(destination);
+      return drum;
+    }
+
+    let oscillatorType = "triangle";
+    let envelope = { attack: 0.012, decay: 0.45, sustain: 0.35, release: 0.9 };
+
+    if (instrumentName === "Piano" || instrumentName === "Acoustic Guitar" || instrumentName === "Harp") {
+      // Grand piano-inspired rich harmonic triangle + fast hammer attack + natural decay
+      oscillatorType = "fmsine";
+      envelope = { attack: 0.008, decay: 0.8, sustain: 0.25, release: 1.1 };
+    } else if (instrumentName === "Electric Piano" || instrumentName === "Pluck Synth") {
+      oscillatorType = "sine";
+      envelope = { attack: 0.01, decay: 0.5, sustain: 0.2, release: 0.6 };
+    } else if (instrumentName.includes("Synth") || instrumentName === "Arpeggiator") {
+      oscillatorType = "sawtooth";
+      envelope = { attack: 0.03, decay: 0.3, sustain: 0.6, release: 0.4 };
+    } else if (instrumentName === "Organ" || instrumentName.includes("Pad")) {
+      oscillatorType = "sine";
+      envelope = { attack: 0.15, decay: 0.2, sustain: 0.85, release: 0.8 };
+    } else if (["Violin", "Cello", "Flute", "Saxophone", "Trumpet", "Trombone", "Clarinet", "Oboe"].includes(instrumentName)) {
+      oscillatorType = "triangle";
+      envelope = { attack: 0.08, decay: 0.2, sustain: 0.75, release: 0.45 };
+    }
+
+    const poly = new Tone.PolySynth(Tone.Synth, {
+      maxPolyphony: 16,
+      oscillator: { type: oscillatorType },
+      envelope
+    }).connect(destination);
+
+    return poly;
+  }
+
+  createEffectNode(effectName, params = {}, destination) {
+    if (!effectName || effectName === "No Effect" || params.bypass) {
+      const pass = new Tone.Gain(1).connect(destination);
+      return pass;
+    }
+
+    let node;
+    switch (effectName) {
+      case "EQ":
+        node = new Tone.EQ3({ low: params.low ?? 0, mid: params.mid ?? 0, high: params.high ?? 0 });
+        break;
+      case "Compressor":
+        node = new Tone.Compressor({
+          threshold: params.threshold ?? -24,
+          ratio: params.ratio ?? 4,
+          attack: params.attack ?? 0.01,
+          release: params.release ?? 0.25
+        });
+        break;
+      case "Reverb":
+        node = new Tone.Reverb({ decay: params.decay ?? 2.2, wet: params.wet ?? 0.35 });
+        break;
+      case "Delay":
+        node = new Tone.FeedbackDelay({
+          delayTime: params.delayTime ?? 0.25,
+          feedback: params.feedback ?? 0.35,
+          wet: params.wet ?? 0.3
+        });
+        break;
+      case "Saturation":
+      case "Distortion":
+        node = new Tone.Distortion({ distortion: params.distortion ?? params.drive ?? 0.4, wet: params.wet ?? 0.5 });
+        break;
+      case "Limiter":
+        node = new Tone.Limiter(params.threshold ?? -3);
+        break;
+      case "Gate":
+        node = new Tone.Gate({ threshold: params.threshold ?? -40, smoothing: params.smoothing ?? 0.1 });
+        break;
+      case "Chorus":
+        node = new Tone.Chorus({
+          frequency: params.frequency ?? 2.5,
+          delayTime: params.delayTime ?? 3.5,
+          depth: params.depth ?? 0.7,
+          wet: params.wet ?? 0.4
+        }).start();
+        break;
+      case "Flanger":
+      case "Phaser":
+        node = new Tone.Phaser({
+          frequency: params.frequency ?? 1.2,
+          octaves: params.octaves ?? 3,
+          baseFrequency: params.baseFrequency ?? 350,
+          wet: params.wet ?? 0.5
+        });
+        break;
+      case "Tremolo":
+        node = new Tone.Tremolo({ frequency: params.frequency ?? 5, depth: params.depth ?? 0.7, wet: params.wet ?? 0.6 }).start();
+        break;
+      case "Vibrato":
+        node = new Tone.Vibrato({ frequency: params.frequency ?? 5, depth: params.depth ?? 0.2, wet: params.wet ?? 0.6 });
+        break;
+      case "Stereo Imager":
+        node = new Tone.StereoWidener(params.width ?? 0.75);
+        break;
+      case "De-esser":
+      case "Filter":
+        node = new Tone.Filter({ frequency: params.frequency ?? 1200, type: "lowpass", Q: params.Q ?? 2 });
+        break;
+      case "Pitch Shifter":
+        node = new Tone.PitchShift({ pitch: params.pitch ?? 0, wet: params.wet ?? 1 });
+        break;
+      case "Transient Shaper":
+        node = new Tone.Compressor({ threshold: -18, ratio: 3, attack: 0.003, release: 0.12 });
+        break;
+      case "Bitcrusher":
+        node = new Tone.BitCrusher({ bits: params.bits ?? 6 });
+        break;
       default:
-        return {
-          oscillator: { type: 'triangle' },
-          envelope: { attack: baseAttack, decay: 0.3, sustain: 0.4, release: baseRelease }
-        };
+        node = new Tone.Gain(1);
     }
+
+    node.connect(destination);
+    return node;
   }
 
-  syncAudioGraph() {
-    if (!this.initialized) return;
-    const { project, ui } = store;
-    const settings = project.effectSettings;
-
-    this.masterGain.gain.rampTo(ui.masterVolume, 0.05);
-    this.reverb.decay = Math.max(0.2, settings.reverbDecay || 2.2);
-    this.reverb.wet.value = settings.reverbWet ?? 0.2;
-    this.delay.delayTime.value = settings.delayTime ?? 0.25;
-    this.delay.feedback.value = Math.min(0.85, settings.delayFeedback ?? 0.25);
-    this.delay.wet.value = settings.delayWet ?? 0;
-    this.chorus.wet.value = settings.chorusEnabled ? 0.45 : 0;
-
-    const validIds = new Set(project.layers.map(l => l.id));
-    for (const [id, chain] of this.layerSynths.entries()) {
-      if (!validIds.has(id)) {
-        chain.synth.dispose();
-        chain.gain.dispose();
-        this.layerSynths.delete(id);
-      }
+  rebuildLayerChain(layer) {
+    if (!this.masterGain) return;
+    if (this.layerNodes.has(layer.id)) {
+      const old = this.layerNodes.get(layer.id);
+      try {
+        old.synth.dispose();
+        old.fx.dispose();
+        old.gain.dispose();
+      } catch (_) {}
     }
 
-    project.layers.forEach(layer => {
-      let entry = this.layerSynths.get(layer.id);
-      const cfg = this.getInstrumentConfig(layer.effect, settings);
+    const gain = new Tone.Gain(layer.muted ? 0 : layer.volume).connect(this.masterGain);
+    const fx = this.createEffectNode(layer.effect, layer.effectParams, gain);
+    const synth = this.createInstrumentSynth(layer.instrument, fx);
 
-      if (!entry) {
-        const gain = new Tone.Gain(layer.muted ? 0 : layer.volume).connect(this.chorus);
-        const synth = new Tone.PolySynth(Tone.Synth, {
-          maxPolyphony: 12,
-          oscillator: cfg.oscillator,
-          envelope: cfg.envelope
-        }).connect(gain);
-        entry = { synth, gain, effect: layer.effect };
-        this.layerSynths.set(layer.id, entry);
+    this.layerNodes.set(layer.id, { synth, fx, gain, signature: `${layer.instrument}|${layer.effect}|${JSON.stringify(layer.effectParams)}` });
+  }
+
+  ensureAllLayers() {
+    if (!this.masterGain) return;
+    this.masterGain.gain.value = store.ui.masterVolume;
+
+    store.layers.forEach(layer => {
+      const sig = `${layer.instrument}|${layer.effect}|${JSON.stringify(layer.effectParams)}`;
+      const existing = this.layerNodes.get(layer.id);
+      if (!existing || existing.signature !== sig) {
+        this.rebuildLayerChain(layer);
       } else {
-        entry.gain.gain.rampTo(layer.muted ? 0 : layer.volume, 0.04);
-        if (entry.effect !== layer.effect) {
-          entry.synth.set({ oscillator: cfg.oscillator, envelope: cfg.envelope });
-          entry.effect = layer.effect;
-        }
+        existing.gain.gain.value = layer.muted ? 0 : layer.volume;
       }
     });
   }
 
-  previewNote(midi, layerId) {
-    this.init().then(() => {
-      const entry = this.layerSynths.get(layerId) || this.layerSynths.values().next().value;
-      if (!entry) return;
-      const freq = Tone.Frequency(midi, 'midi').toFrequency();
-      entry.synth.triggerAttackRelease(freq, '8n', Tone.now(), 0.75);
-    });
-  }
+  computeBarFadeGain(beat) {
+    const bpb = store.project.beatsPerBar || 4;
+    const barNum = Math.floor(beat / bpb) + 1;
+    const barFade = store.barFades[barNum];
+    if (!barFade) return 1;
 
-  computeBarFadeGain(startBeat, beatsPerBar, barFades) {
-    const barNum = Math.floor(startBeat / beatsPerBar) + 1;
-    const fade = barFades[barNum];
-    if (!fade) return 1.0;
-    const posInBar = (startBeat % beatsPerBar) / beatsPerBar; // 0 to 1
-    let mult = 1.0;
-    if (fade.fadeIn) mult *= Math.max(0.15, posInBar);
-    if (fade.fadeOut) mult *= Math.max(0.15, 1 - posInBar);
-    return mult;
-  }
+    const beatInBar = beat % bpb;
+    const norm = beatInBar / bpb; // 0..1 within bar
+    let mult = 1;
 
-  async togglePlayStop() {
-    await this.init();
-    const { ui, project } = store;
-
-    if (ui.isPlaying) {
-      this.stopAndReturn();
-    } else {
-      this.syncAudioGraph();
-      const startBeat = ui.isolationEnabled ? ui.pointABeat : ui.rulerBeat;
-      ui.playStartBeat = startBeat;
-      ui.rulerBeat = startBeat;
-      ui.isPlaying = true;
-      this.startTransportFrom(startBeat);
-      store.notify('transport');
+    if (barFade.fadeIn > 0 && norm < barFade.fadeIn) {
+      mult *= norm / barFade.fadeIn;
     }
+    if (barFade.fadeOut > 0 && norm > (1 - barFade.fadeOut)) {
+      mult *= (1 - norm) / barFade.fadeOut;
+    }
+    return Math.max(0.05, Math.min(1, mult));
   }
 
-  startTransportFrom(startBeat) {
-    Tone.Transport.stop();
-    Tone.Transport.cancel();
+  async previewNote(midi, layerId = store.ui.activeLayerId, durationBeats = 0.5) {
+    await this.init();
+    this.ensureAllLayers();
+    const layer = store.layers.find(l => l.id === layerId) || store.layers[0];
+    if (!layer || layer.muted) return;
+    const chain = this.layerNodes.get(layer.id);
+    if (!chain) return;
 
-    const { project, ui } = store;
-    const secPerBeat = 60 / project.bpm;
-    const totalBeats = project.bars * project.beatsPerBar;
-    const endBeat = ui.isolationEnabled ? Math.min(totalBeats, ui.pointBBeat) : totalBeats;
+    const freq = Tone.Frequency(midi, "midi").toFrequency();
+    const sec = (durationBeats * 60) / store.project.bpm;
+    chain.synth.triggerAttackRelease(freq, Math.max(0.08, sec), Tone.now(), 0.8);
+  }
 
-    project.notes.forEach(note => {
-      const layer = project.layers.find(l => l.id === note.layerId);
-      if (!layer || layer.muted) return;
-      if (note.startBeat < startBeat - 0.001 || note.startBeat >= endBeat) return;
+  async play() {
+    await this.init();
+    this.ensureAllLayers();
 
-      const offsetSec = (note.startBeat - startBeat) * secPerBeat;
-      const durSec = Math.max(0.05, note.duration * secPerBeat);
-      const fadeMult = this.computeBarFadeGain(note.startBeat, project.beatsPerBar, project.barFades);
-      const vel = Math.min(1, Math.max(0.05, note.velocity * fadeMult));
+    store.ui.isPlaying = true;
+    const startFrom = store.ui.isolation ? store.ui.pointA : store.ui.playheadBeat;
+    store.ui.currentPlayBeat = startFrom;
+    this.startBeatOffset = startFrom;
+    this.startWallTime = performance.now();
+    this.lastStepBeat = startFrom - 0.0001;
 
-      Tone.Transport.schedule(time => {
-        const entry = this.layerSynths.get(layer.id);
-        if (entry) {
-          const freq = Tone.Frequency(note.midi, 'midi').toFrequency();
-          entry.synth.triggerAttackRelease(freq, durSec, time, vel);
-        }
-      }, offsetSec);
+    store.emit("transport");
+    this.tick();
+  }
+
+  stop() {
+    store.ui.isPlaying = false;
+    if (this.rafId) cancelAnimationFrame(this.rafId);
+    this.rafId = null;
+
+    // Release active notes
+    this.layerNodes.forEach(chain => {
+      if (chain.synth && typeof chain.synth.releaseAll === "function") {
+        chain.synth.releaseAll();
+      }
     });
 
-    Tone.Transport.start();
-    const startWallTime = performance.now();
-
-    const tick = () => {
-      if (!store.ui.isPlaying) return;
-      const elapsedSec = (performance.now() - startWallTime) / 1000;
-      const currentBeat = startBeat + elapsedSec / secPerBeat;
-
-      if (currentBeat >= endBeat) {
-        if (store.ui.isLooping) {
-          const loopOrigin = store.ui.isolationEnabled ? store.ui.pointABeat : 0;
-          store.ui.rulerBeat = loopOrigin;
-          this.startTransportFrom(loopOrigin);
-          return;
-        } else {
-          this.stopAndReturn();
-          return;
-        }
-      }
-
-      store.ui.rulerBeat = currentBeat;
-      store.notify('playhead');
-      this.rafId = requestAnimationFrame(tick);
-    };
-
-    cancelAnimationFrame(this.rafId);
-    this.rafId = requestAnimationFrame(tick);
-  }
-
-  stopAndReturn() {
-    cancelAnimationFrame(this.rafId);
-    Tone.Transport.stop();
-    Tone.Transport.cancel();
-    this.layerSynths.forEach(entry => entry.synth.releaseAll());
-
-    const { ui } = store;
-    ui.isPlaying = false;
-    ui.rulerBeat = ui.isolationEnabled ? ui.pointABeat : ui.playStartBeat;
-    store.notify('transport');
+    // Requirement: return to where timeline ruler was or Point A if isolation is on
+    store.ui.currentPlayBeat = store.ui.isolation ? store.ui.pointA : store.ui.playheadBeat;
+    store.emit("transport");
   }
 
   returnToStartWithoutStopping() {
-    const { ui } = store;
-    const targetBeat = ui.isolationEnabled ? ui.pointABeat : 0;
-    ui.rulerBeat = targetBeat;
-    ui.playStartBeat = targetBeat;
-
-    if (ui.isPlaying) {
-      this.layerSynths.forEach(entry => entry.synth.releaseAll());
-      this.startTransportFrom(targetBeat);
+    const targetBeat = store.ui.isolation ? store.ui.pointA : 0;
+    store.ui.playheadBeat = targetBeat;
+    store.ui.currentPlayBeat = targetBeat;
+    if (store.ui.isPlaying) {
+      this.startBeatOffset = targetBeat;
+      this.startWallTime = performance.now();
+      this.lastStepBeat = targetBeat - 0.0001;
     }
-    store.notify('transport');
+    store.emit("transport");
   }
 
-  async exportWav() {
-    const overlay = document.getElementById('render-overlay');
-    if (store.ui.isPlaying) this.stopAndReturn();
-    overlay.classList.remove('hidden');
+  tick = () => {
+    if (!store.ui.isPlaying) return;
 
-    await new Promise(r => setTimeout(r, 60));
+    const bpm = store.project.bpm || 120;
+    const elapsedSec = (performance.now() - this.startWallTime) / 1000;
+    let currentBeat = this.startBeatOffset + (elapsedSec * bpm) / 60;
 
-    try {
-      const { project, ui } = store;
-      const secPerBeat = 60 / project.bpm;
-      const totalBeats = project.bars * project.beatsPerBar;
-      const totalDuration = totalBeats * secPerBeat + 1.5;
+    const totalBeats = store.project.bars * store.project.beatsPerBar;
+    const endBoundary = store.ui.isolation ? store.ui.pointB : totalBeats;
+    const loopStart = store.ui.isolation ? store.ui.pointA : 0;
 
-      const buffer = await Tone.Offline(({ transport }) => {
-        const master = new Tone.Gain(ui.masterVolume).toDestination();
-        const rev = new Tone.Reverb({
-          decay: Math.max(0.2, project.effectSettings.reverbDecay || 2.2),
-          wet: project.effectSettings.reverbWet ?? 0.2
-        }).connect(master);
-
-        const synths = new Map();
-        project.layers.forEach(layer => {
-          if (layer.muted) return;
-          const cfg = this.getInstrumentConfig(layer.effect, project.effectSettings);
-          const g = new Tone.Gain(layer.volume).connect(rev);
-          const s = new Tone.PolySynth(Tone.Synth, {
-            maxPolyphony: 16,
-            oscillator: cfg.oscillator,
-            envelope: cfg.envelope
-          }).connect(g);
-          synths.set(layer.id, s);
-        });
-
-        project.notes.forEach(note => {
-          const s = synths.get(note.layerId);
-          if (!s) return;
-          const time = note.startBeat * secPerBeat;
-          const dur = Math.max(0.05, note.duration * secPerBeat);
-          const fadeMult = this.computeBarFadeGain(note.startBeat, project.beatsPerBar, project.barFades);
-          const vel = Math.min(1, Math.max(0.05, note.velocity * fadeMult));
-          const freq = Tone.Frequency(note.midi, 'midi').toFrequency();
-          s.triggerAttackRelease(freq, dur, time, vel);
-        });
-
-        transport.start();
-      }, totalDuration);
-
-      const wavBlob = this.audioBufferToWav(buffer.get());
-      const url = URL.createObjectURL(wavBlob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `${project.name.replace(/[^a-z0-9_-]/gi, '_')}.wav`;
-      a.click();
-      URL.revokeObjectURL(url);
-    } finally {
-      overlay.classList.add('hidden');
-    }
-  }
-
-  audioBufferToWav(buffer) {
-    const numChannels = buffer.numberOfChannels;
-    const sampleRate = buffer.sampleRate;
-    const format = 1; // PCM
-    const bitDepth = 16;
-    const samples = buffer.length;
-    const blockAlign = numChannels * (bitDepth / 8);
-    const byteRate = sampleRate * blockAlign;
-    const dataSize = samples * blockAlign;
-    const arrayBuffer = new ArrayBuffer(44 + dataSize);
-    const view = new DataView(arrayBuffer);
-
-    const writeString = (offset, str) => {
-      for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
-    };
-
-    writeString(0, 'RIFF');
-    view.setUint32(4, 36 + dataSize, true);
-    writeString(8, 'WAVE');
-    writeString(12, 'fmt ');
-    view.setUint32(16, 16, true);
-    view.setUint16(20, format, true);
-    view.setUint16(22, numChannels, true);
-    view.setUint32(24, sampleRate, true);
-    view.setUint32(28, byteRate, true);
-    view.setUint16(32, blockAlign, true);
-    view.setUint16(34, bitDepth, true);
-    writeString(36, 'data');
-    view.setUint32(40, dataSize, true);
-
-    const channels = [];
-    for (let c = 0; c < numChannels; c++) channels.push(buffer.getChannelData(c));
-
-    let offset = 44;
-    for (let i = 0; i < samples; i++) {
-      for (let c = 0; c < numChannels; c++) {
-        let sample = Math.max(-1, Math.min(1, channels[c][i]));
-        view.setInt16(offset, sample < 0 ? sample * 0x8000 : sample * 0x7fff, true);
-        offset += 2;
+    if (currentBeat >= endBoundary) {
+      if (store.ui.loop) {
+        currentBeat = loopStart;
+        this.startBeatOffset = loopStart;
+        this.startWallTime = performance.now();
+        this.lastStepBeat = loopStart - 0.0001;
+      } else {
+        this.stop();
+        return;
       }
     }
-    return new Blob([arrayBuffer], { type: 'audio/wav' });
-  }
+
+    // Trigger notes falling inside (lastStepBeat, currentBeat]
+    store.project.notes.forEach(note => {
+      if (note.startBeat > this.lastStepBeat && note.startBeat <= currentBeat) {
+        const layer = store.layers.find(l => l.id === note.layerId);
+        if (layer && !layer.muted) {
+          const chain = this.layerNodes.get(layer.id);
+          if (chain) {
+            const fadeMult = this.computeBarFadeGain(note.startBeat);
+            const vel = Math.min(1, note.velocity * fadeMult);
+            const freq = Tone.Frequency(note.midi, "midi").toFrequency();
+            const durSec = (note.duration * 60) / bpm;
+            chain.synth.triggerAttackRelease(freq, Math.max(0.05, durSec), Tone.now(), vel);
+          }
+        }
+      }
+    });
+
+    this.lastStepBeat = currentBeat;
+    store.ui.currentPlayBeat = currentBeat;
+    store.emit("playhead");
+
+    this.rafId = requestAnimationFrame(this.tick);
+  };
 }
 
 export const audioEngine = new AudioEngine();

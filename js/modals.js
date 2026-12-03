@@ -1,256 +1,252 @@
-import { store, EFFECT_TYPES, uid } from './state.js';
-import { audioEngine } from './audioEngine.js';
-import { Icons } from './icons.js';
+import { store, INSTRUMENT_CATEGORIES, EFFECTS_LIST, DEFAULT_EFFECT_PARAMS, uid } from "./state.js";
+import { audioEngine } from "./audioEngine.js";
 
-const STORAGE_KEY = 'music_builder_saved_projects';
+const backdrop = document.getElementById("modal-backdrop");
+const titleEl = document.getElementById("modal-title");
+const bodyEl = document.getElementById("modal-body");
 
-export function closeModal() {
-  document.getElementById('modal-backdrop').classList.add('hidden');
+document.getElementById("btn-modal-close").addEventListener("click", closeModal);
+backdrop.addEventListener("click", (e) => {
+  if (e.target === backdrop) closeModal();
+});
+
+export function openModal(title, renderFn) {
+  titleEl.textContent = title;
+  bodyEl.innerHTML = "";
+  renderFn(bodyEl);
+  backdrop.classList.remove("hidden");
 }
 
-function openModal(title, bodyHTML, footerHTML = '') {
-  const backdrop = document.getElementById('modal-backdrop');
-  const box = document.getElementById('modal-box');
+export function closeModal() {
+  backdrop.classList.add("hidden");
+}
 
-  box.innerHTML = `
-    <div class="modal-header">
-      <span>${title}</span>
-      <button class="icon-btn" id="modal-close-btn">${Icons.close}</button>
-    </div>
-    <div class="modal-body">${bodyHTML}</div>
-    ${footerHTML ? `<div class="modal-footer">${footerHTML}</div>` : ''}
-  `;
+export function openInstrumentsModal() {
+  const activeLayer = store.getActiveLayer();
+  openModal(`Instruments — Active Layer: ${activeLayer.name}`, (container) => {
+    Object.entries(INSTRUMENT_CATEGORIES).forEach(([category, items]) => {
+      const header = document.createElement("div");
+      header.className = "cat-header";
+      header.textContent = category;
+      container.appendChild(header);
 
-  backdrop.classList.remove('hidden');
-  document.getElementById('modal-close-btn').onclick = closeModal;
+      const grid = document.createElement("div");
+      grid.className = "grid-2col";
+
+      items.forEach(inst => {
+        const btn = document.createElement("button");
+        btn.className = `item-chip ${activeLayer.instrument === inst ? "selected" : ""}`;
+        btn.textContent = inst;
+        btn.addEventListener("click", () => {
+          activeLayer.instrument = inst;
+          audioEngine.ensureAllLayers();
+          audioEngine.previewNote(60, activeLayer.id, 0.5);
+          store.emit("layersChanged");
+          openInstrumentsModal();
+        });
+        grid.appendChild(btn);
+      });
+      container.appendChild(grid);
+    });
+  });
 }
 
 export function openEffectsModal() {
-  const { project, ui } = store;
-  const s = project.effectSettings;
+  const activeLayer = store.getActiveLayer();
+  openModal(`Tone Effects — Active Layer: ${activeLayer.name}`, (container) => {
+    const grid = document.createElement("div");
+    grid.className = "grid-2col";
 
-  const optionsHTML = EFFECT_TYPES.map(
-    ef => `<option value="${ef.id}" ${ui.selectedEffectPreset === ef.id ? 'selected' : ''}>${ef.name}</option>`
-  ).join('');
+    EFFECTS_LIST.forEach(fx => {
+      const btn = document.createElement("button");
+      btn.className = `item-chip ${activeLayer.effect === fx ? "selected" : ""}`;
+      btn.textContent = fx;
+      btn.addEventListener("click", () => {
+        activeLayer.effect = fx;
+        activeLayer.effectParams = { ...(DEFAULT_EFFECT_PARAMS[fx] || {}) };
+        audioEngine.ensureAllLayers();
+        store.emit("layersChanged");
+        openEffectsModal();
+      });
+      grid.appendChild(btn);
+    });
+    container.appendChild(grid);
 
-  const body = `
-    <div class="prop-row">
-      <label>Tone / Effect Preset (Active Layer)</label>
-      <select id="eff-preset-select" style="width:190px">${optionsHTML}</select>
-    </div>
-    <hr style="border:0;border-top:1px solid var(--border-color)">
-    <div class="prop-row">
-      <label>Reverb Wet</label>
-      <div style="display:flex;gap:6px;align-items:center">
-        <input type="range" id="eff-rev-wet" min="0" max="1" step="0.01" value="${s.reverbWet}">
-        <input type="number" id="eff-rev-wet-num" min="0" max="1" step="0.01" value="${s.reverbWet}" style="width:65px">
-      </div>
-    </div>
-    <div class="prop-row">
-      <label>Reverb Decay (s)</label>
-      <div style="display:flex;gap:6px;align-items:center">
-        <input type="range" id="eff-rev-dec" min="0.2" max="8" step="0.1" value="${s.reverbDecay}">
-        <input type="number" id="eff-rev-dec-num" min="0.2" max="8" step="0.1" value="${s.reverbDecay}" style="width:65px">
-      </div>
-    </div>
-    <div class="prop-row">
-      <label>Delay Wet</label>
-      <div style="display:flex;gap:6px;align-items:center">
-        <input type="range" id="eff-del-wet" min="0" max="1" step="0.01" value="${s.delayWet}">
-        <input type="number" id="eff-del-wet-num" min="0" max="1" step="0.01" value="${s.delayWet}" style="width:65px">
-      </div>
-    </div>
-    <div class="prop-row">
-      <label>Delay Time (s)</label>
-      <div style="display:flex;gap:6px;align-items:center">
-        <input type="range" id="eff-del-time" min="0.05" max="1" step="0.01" value="${s.delayTime}">
-        <input type="number" id="eff-del-time-num" min="0.05" max="1" step="0.01" value="${s.delayTime}" style="width:65px">
-      </div>
-    </div>
-    <div class="prop-row">
-      <label>Envelope Attack (s)</label>
-      <div style="display:flex;gap:6px;align-items:center">
-        <input type="range" id="eff-att" min="0.005" max="1" step="0.005" value="${s.attack}">
-        <input type="number" id="eff-att-num" min="0.005" max="1" step="0.005" value="${s.attack}" style="width:65px">
-      </div>
-    </div>
-    <div class="prop-row">
-      <label>Stereo Chorus</label>
-      <input type="checkbox" id="eff-chorus" ${s.chorusEnabled ? 'checked' : ''} style="width:20px;height:20px">
-    </div>
-  `;
+    // Effect Parameter Sliders, Number Inputs & Checkboxes
+    const configCard = document.createElement("div");
+    configCard.className = "insp-card";
+    configCard.innerHTML = `<strong>Configure: ${activeLayer.effect}</strong>`;
 
-  openModal('Tones & Effects Configuration', body, `<button class="btn-primary" id="eff-done">Done</button>`);
+    const params = activeLayer.effectParams || {};
+    const keys = Object.keys(params);
 
-  const bindPair = (rangeId, numId, key) => {
-    const r = document.getElementById(rangeId);
-    const n = document.getElementById(numId);
-    r.oninput = () => {
-      n.value = r.value;
-      project.effectSettings[key] = parseFloat(r.value);
-      audioEngine.syncAudioGraph();
-    };
-    n.oninput = () => {
-      r.value = n.value;
-      project.effectSettings[key] = parseFloat(n.value);
-      audioEngine.syncAudioGraph();
-    };
-  };
+    if (keys.length === 0) {
+      const p = document.createElement("p");
+      p.style.color = "var(--text-secondary)";
+      p.textContent = activeLayer.effect === "No Effect"
+        ? "Clean Grand Piano tone active (no DSP coloration)."
+        : "No configurable parameters.";
+      configCard.appendChild(p);
+    } else {
+      keys.forEach(key => {
+        const row = document.createElement("div");
+        row.className = "insp-row";
+        const val = params[key];
 
-  bindPair('eff-rev-wet', 'eff-rev-wet-num', 'reverbWet');
-  bindPair('eff-rev-dec', 'eff-rev-dec-num', 'reverbDecay');
-  bindPair('eff-del-wet', 'eff-del-wet-num', 'delayWet');
-  bindPair('eff-del-time', 'eff-del-time-num', 'delayTime');
-  bindPair('eff-att', 'eff-att-num', 'attack');
+        if (typeof val === "boolean") {
+          row.innerHTML = `<label>${key}</label><input type="checkbox" ${val ? "checked" : ""} />`;
+          row.querySelector("input").addEventListener("change", (e) => {
+            activeLayer.effectParams[key] = e.target.checked;
+            audioEngine.ensureAllLayers();
+          });
+        } else {
+          const min = key === "threshold" ? -60 : key === "pitch" ? -24 : key === "frequency" ? 20 : 0;
+          const max = key === "frequency" ? 12000 : key === "ratio" ? 20 : key === "bits" ? 16 : key === "pitch" ? 24 : 5;
+          const step = max > 20 ? 1 : 0.01;
 
-  document.getElementById('eff-chorus').onchange = e => {
-    project.effectSettings.chorusEnabled = e.target.checked;
-    audioEngine.syncAudioGraph();
-  };
+          row.innerHTML = `
+            <span style="min-width:90px">${key}</span>
+            <input type="range" min="${min}" max="${max}" step="${step}" value="${val}" style="flex:1" />
+            <input type="number" min="${min}" max="${max}" step="${step}" value="${val}" style="width:68px" />
+          `;
+          const range = row.querySelector('input[type="range"]');
+          const num = row.querySelector('input[type="number"]');
 
-  document.getElementById('eff-preset-select').onchange = e => {
-    ui.selectedEffectPreset = e.target.value;
-    const activeLayer = project.layers.find(l => l.id === ui.activeLayerId);
-    if (activeLayer) {
-      activeLayer.effect = e.target.value;
-      audioEngine.syncAudioGraph();
-      store.notify('layers');
+          const sync = (v) => {
+            const parsed = parseFloat(v);
+            activeLayer.effectParams[key] = parsed;
+            range.value = parsed;
+            num.value = parsed;
+            audioEngine.ensureAllLayers();
+          };
+          range.addEventListener("input", () => sync(range.value));
+          num.addEventListener("change", () => sync(num.value));
+        }
+        configCard.appendChild(row);
+      });
     }
-  };
-
-  document.getElementById('eff-done').onclick = closeModal;
+    container.appendChild(configCard);
+  });
 }
 
 export function openJsonModal() {
-  const jsonText = JSON.stringify(store.exportToStrictJSON(), null, 2);
+  openModal("Import / Export Project JSON", (container) => {
+    const textarea = document.createElement("textarea");
+    textarea.className = "json-textarea";
+    textarea.value = store.exportJSONString();
+    container.appendChild(textarea);
 
-  const body = `
-    <label style="font-size:12px;color:var(--text-secondary)">View, Copy, or Paste Project JSON:</label>
-    <textarea id="json-textarea" rows="12" style="width:100%;font-family:monospace;font-size:12px;resize:vertical">${jsonText}</textarea>
-    <div style="display:flex;gap:8px;align-items:center">
-      <input type="file" id="json-file-input" accept=".json,application/json" style="flex:1">
-    </div>
-  `;
+    const actions = document.createElement("div");
+    actions.className = "modal-actions";
 
-  const footer = `
-    <button class="btn-secondary" id="json-copy-btn">Copy JSON</button>
-    <button class="btn-secondary" id="json-download-btn">Download .json</button>
-    <button class="btn-primary" id="json-apply-btn">Import Text</button>
-  `;
+    const btnCopy = document.createElement("button");
+    btnCopy.textContent = "Copy JSON";
+    btnCopy.addEventListener("click", async () => {
+      await navigator.clipboard.writeText(textarea.value);
+      btnCopy.textContent = "Copied!";
+      setTimeout(() => (btnCopy.textContent = "Copy JSON"), 1500);
+    });
 
-  openModal('Import / Export JSON', body, footer);
+    const btnApply = document.createElement("button");
+    btnApply.textContent = "Load JSON from Text";
+    btnApply.addEventListener("click", () => {
+      try {
+        store.importJSONObject(JSON.parse(textarea.value));
+        closeModal();
+      } catch (e) {
+        alert("Invalid JSON: " + e.message);
+      }
+    });
 
-  document.getElementById('json-copy-btn').onclick = async () => {
-    const val = document.getElementById('json-textarea').value;
-    await navigator.clipboard.writeText(val);
-    alert('JSON copied to clipboard.');
-  };
+    const btnDownload = document.createElement("button");
+    btnDownload.textContent = "Download .JSON";
+    btnDownload.addEventListener("click", () => {
+      const blob = new Blob([textarea.value], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${store.project.name.replace(/\s+/g, "_")}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
 
-  document.getElementById('json-download-btn').onclick = () => {
-    const val = document.getElementById('json-textarea').value;
-    const blob = new Blob([val], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${store.project.name.replace(/[^a-z0-9_-]/gi, '_')}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-  };
+    const fileLabel = document.createElement("label");
+    fileLabel.className = "file-upload-label";
+    fileLabel.innerHTML = `Import .JSON File <input type="file" accept=".json,application/json" style="display:none" />`;
+    fileLabel.querySelector("input").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        textarea.value = reader.result;
+        try {
+          store.importJSONObject(JSON.parse(reader.result));
+          closeModal();
+        } catch (err) {
+          alert("Failed to parse JSON file: " + err.message);
+        }
+      };
+      reader.readAsText(file);
+    });
 
-  document.getElementById('json-apply-btn').onclick = () => {
-    try {
-      const parsed = JSON.parse(document.getElementById('json-textarea').value);
-      store.importFromJSON(parsed);
-      audioEngine.syncAudioGraph();
-      closeModal();
-    } catch (err) {
-      alert('Invalid JSON: ' + err.message);
-    }
-  };
-
-  document.getElementById('json-file-input').onchange = e => {
-    const file = e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = ev => {
-      document.getElementById('json-textarea').value = ev.target.result;
-    };
-    reader.readAsText(file);
-  };
+    actions.append(btnCopy, btnApply, btnDownload, fileLabel);
+    container.appendChild(actions);
+  });
 }
 
 export function openProjectManagerModal() {
-  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-
-  const listHTML = saved.length
-    ? saved.map((p, idx) => `
-        <div class="item-card" style="flex-direction:row;align-items:center;justify-content:space-between">
-          <div>
-            <strong>${p.name}</strong>
-            <div style="font-size:11px;color:var(--text-secondary)">${p.bars} bars • ${p.bpm} BPM • ${p.notes.length} notes</div>
-          </div>
-          <div style="display:flex;gap:6px">
-            <button class="btn-primary" data-load-idx="${idx}">Load</button>
-            <button class="btn-secondary" data-del-idx="${idx}">Delete</button>
-          </div>
-        </div>
-      `).join('')
-    : '<p style="color:var(--text-secondary)">No saved projects in browser storage yet.</p>';
-
-  const body = `
-    <div class="prop-row">
-      <label>Current Project Name</label>
-      <input type="text" id="pm-proj-name" value="${store.project.name}" style="width:200px">
-    </div>
-    <div style="display:flex;gap:8px">
-      <button class="btn-primary" id="pm-save-btn" style="flex:1">Save Current Project</button>
-      <button class="btn-secondary" id="pm-new-btn" style="flex:1">New Blank Project</button>
-    </div>
-    <hr style="border:0;border-top:1px solid var(--border-color)">
-    <div style="font-weight:700;font-size:12px;color:var(--text-secondary)">SAVED PROJECTS</div>
-    <div style="display:flex;flex-direction:column;gap:8px">${listHTML}</div>
-  `;
-
-  openModal('Project Manager', body);
-
-  document.getElementById('pm-proj-name').oninput = e => {
-    store.project.name = e.target.value;
-  };
-
-  document.getElementById('pm-save-btn').onclick = () => {
-    const list = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-    const snapshot = store.exportToStrictJSON();
-    const existingIdx = list.findIndex(item => item.id === snapshot.id);
-    if (existingIdx >= 0) list[existingIdx] = snapshot;
-    else list.push(snapshot);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-    openProjectManagerModal();
-  };
-
-  document.getElementById('pm-new-btn').onclick = () => {
-    store.project = store.createDefaultProject();
-    store.ui.activeLayerId = store.project.layers[0].id;
-    store.ui.selectedNoteIds.clear();
-    audioEngine.syncAudioGraph();
-    store.notify('project-loaded');
-    closeModal();
-  };
-
-  document.querySelectorAll('[data-load-idx]').forEach(btn => {
-    btn.onclick = () => {
-      const idx = Number(btn.dataset.loadIdx);
-      store.importFromJSON(saved[idx]);
-      audioEngine.syncAudioGraph();
-      closeModal();
-    };
-  });
-
-  document.querySelectorAll('[data-del-idx]').forEach(btn => {
-    btn.onclick = () => {
-      const idx = Number(btn.dataset.delIdx);
-      saved.splice(idx, 1);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+  openModal("Project Manager", (container) => {
+    const nameRow = document.createElement("div");
+    nameRow.className = "insp-row";
+    nameRow.innerHTML = `
+      <span>Current Project Name:</span>
+      <input type="text" id="pm-proj-name" value="${store.project.name}" style="flex:1" />
+      <button id="pm-save-btn">Save Project</button>
+    `;
+    nameRow.querySelector("#pm-save-btn").addEventListener("click", () => {
+      store.project.name = nameRow.querySelector("#pm-proj-name").value || "Untitled Song";
+      store.saveProjectToStorage();
       openProjectManagerModal();
-    };
+    });
+    container.appendChild(nameRow);
+
+    const btnNew = document.createElement("button");
+    btnNew.textContent = "+ New Blank Project";
+    btnNew.addEventListener("click", () => {
+      store.importJSONObject({
+        id: uid("proj"),
+        name: "New Song",
+        bars: 32,
+        bpm: 120,
+        beatsPerBar: 4,
+        notes: []
+      });
+      closeModal();
+    });
+    container.appendChild(btnNew);
+
+    const saved = JSON.parse(localStorage.getItem("web_daw_projects") || "{}");
+    const list = document.createElement("div");
+    list.className = "insp-card";
+    list.innerHTML = `<strong>Saved Browser Projects</strong>`;
+
+    Object.entries(saved).forEach(([id, entry]) => {
+      const row = document.createElement("div");
+      row.className = "insp-row";
+      row.innerHTML = `<span>${entry.project.name} (${entry.project.bars} bars, ${entry.project.bpm} BPM)</span>`;
+      const loadBtn = document.createElement("button");
+      loadBtn.textContent = "Load";
+      loadBtn.addEventListener("click", () => {
+        store.layers = entry.layers || store.layers;
+        store.sections = entry.sections || [];
+        store.barFades = entry.barFades || {};
+        store.importJSONObject(entry.project);
+        closeModal();
+      });
+      row.appendChild(loadBtn);
+      list.appendChild(row);
+    });
+
+    container.appendChild(list);
   });
 }
