@@ -1,0 +1,128 @@
+.toolbar {
+  display: flex;
+  align-items: center;
+  height: var(--toolbar-height);
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border-color);
+  padding: 0 10px;
+  gap: 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  flex-shrink: 0;
+  scrollbar-width: none;
+}
+
+.toolbar::-webkit-scrollbar {
+  display: none;
+}
+
+.toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-right: 8px;
+  border-right: 1px solid var(--border-color);
+  flex-shrink: 0;
+}
+
+.toolbar-group:last-child {
+  border-right: none;
+  padding-right: 0;
+}
+
+.toolbar-field {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  padding: 2px 6px;
+  height: 36px;
+}
+
+.toolbar-field label {
+  font-size: 11px;
+  color: var(--text-secondary);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.toolbar-field input {
+  width: 54px;
+  min-height: 26px;
+  height: 26px;
+  padding: 2px 4px;
+  text-align: center;
+  border: none;
+  background: var(--bg-dark);
+}
+
+.toolbar-btn-labeled {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 10px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.toolbar-btn-labeled:hover {
+  background: var(--bg-hover);
+}
+
+.toolbar-btn-labeled.active {
+  background: var(--accent);
+  border-color: var(--accent-hover);
+}
+
+.toolbar-btn-labeled.danger:hover {
+  background: var(--danger);
+  border-color: var(--danger);
+}
+
+/* Floating Bottom Center Toolbar */
+.floating-toolbar {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(26, 29, 36, 0.94);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--border-color);
+  padding: 6px;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  z-index: 50;
+  max-width: calc(100% - 24px);
+  overflow-x: auto;
+}
+
+.floating-toolbar .divider {
+  width: 1px;
+  height: 24px;
+  background: var(--border-color);
+  margin: 0 2px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 768px) {
+  .toolbar-btn-labeled span {
+    display: none;
+  }
+  
+  .toolbar-btn-labeled {
+    padding: 0 8px;
+  }
+}
