@@ -1,1 +1,0 @@
-export function toast(s){const t=document.querySelector('#toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}export const confirmAction=(message,fn)=>confirm(message)&&fn();

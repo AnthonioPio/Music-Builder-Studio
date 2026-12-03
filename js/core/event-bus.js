@@ -1,1 +1,0 @@
-export class EventBus{constructor(){this.map=new Map()}on(n,f){if(!this.map.has(n))this.map.set(n,new Set());this.map.get(n).add(f);return()=>this.map.get(n)?.delete(f)}emit(n,p){this.map.get(n)?.forEach(f=>f(p))}}export const bus=new EventBus();

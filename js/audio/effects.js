@@ -1,1 +1,0 @@
-import{defaults}from'../core/state.js';import{deepClone}from'../utils/helpers.js';export const presets=['none','reverb','delay','acoustic','saxophone'];export const resetPreset=(layer,preset)=>{layer.preset=preset;layer.effects=deepClone(defaults[preset])};

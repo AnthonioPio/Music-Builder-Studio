@@ -1,1 +1,0 @@
-import{store}from'../core/state.js';import{clamp}from'../utils/helpers.js';export function zoom(scroller,delta,center=scroller.clientWidth/2){const old=store.zoomX,world=(scroller.scrollLeft+center)/old;store.zoomX=clamp(old+delta,.35,4);scroller.scrollLeft=world*store.zoomX-center;store.notify('zoom')}

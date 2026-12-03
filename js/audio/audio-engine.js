@@ -1,2 +1,0 @@
-import{store}from'../core/state.js';import{createInstrument}from'./instruments.js';
-class AudioEngine{constructor(){this.engines=new Map()}async ready(){await Tone.start()}rebuild(){this.dispose();store.project.layers.forEach(l=>this.engines.set(l.id,createInstrument(l)))}updateLayer(id){this.engines.get(id)?.dispose();const l=store.project.layers.find(x=>x.id===id);if(l)this.engines.set(id,createInstrument(l))}get(id){return this.engines.get(id)}dispose(){this.engines.forEach(x=>x.dispose());this.engines.clear()}}export const audioEngine=new AudioEngine();

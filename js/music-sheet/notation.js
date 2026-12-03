@@ -1,1 +1,0 @@
-export const durationKind=(ticks,tpb)=>{const r=ticks/tpb;if(r>=4)return'whole';if(r>=2)return'half';if(r>=1)return'quarter';if(r>=.5)return'eighth';return'sixteenth'};export const isSharp=m=>[1,3,6,8,10].includes(m%12);export const staffY=m=>m>=60?82-(m-60)*3.2:174-(m-36)*3.2;

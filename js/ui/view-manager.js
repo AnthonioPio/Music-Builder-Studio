@@ -1,1 +1,0 @@
-import{store}from'../core/state.js';export class ViewManager{constructor(){this.views=new Map()}register(id,el,onShow=()=>{}){this.views.set(id,{el,onShow})}show(id){this.views.forEach((v,k)=>v.el.classList.toggle('active',k===id));store.activeView=id;this.views.get(id)?.onShow()}}
